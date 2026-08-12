@@ -9,6 +9,13 @@ OUT = os.environ.get("SITE_OUT", os.path.dirname(SRC))  # default: the Website f
 
 SITE_NAME = "Adam Costa"
 
+# Cloudflare Web Analytics. Kept as a plain constant (not inline in the page template)
+# so the braces in the token JSON don't collide with the f-string below.
+ANALYTICS = """<!-- Cloudflare Web Analytics -->
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "71cc31855dc14eaa9eea7f38ce06a434"}'></script>
+<!-- End Cloudflare Web Analytics -->"""
+
+
 # ---------------- content structure ----------------
 FF_PARTS = [
     ("Part 1: Overview and strategy", [
@@ -325,6 +332,7 @@ def page(depth, title, content, description="", active=""):
     <p>&copy; Adam Costa &middot; <a href="{rel}privacy/">Privacy</a> &middot; <a href="{rel}disclaimer/">Disclaimer</a></p>
   </footer>
 </div>
+{ANALYTICS}
 </body>
 </html>
 """
