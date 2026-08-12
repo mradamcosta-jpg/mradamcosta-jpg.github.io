@@ -4,8 +4,8 @@ import os, re, shutil, sys
 import markdown
 from markdown.extensions.toc import slugify
 
-SRC = "/sessions/relaxed-brave-dirac/mnt/Website"
-OUT = os.environ.get("SITE_OUT", "/tmp/site")
+SRC = os.path.dirname(os.path.abspath(__file__))  # the _source folder this script lives in
+OUT = os.environ.get("SITE_OUT", os.path.dirname(SRC))  # default: the Website folder (parent of _source)
 
 SITE_NAME = "Adam Costa"
 
@@ -124,7 +124,11 @@ def map_old_url(url):
 
 # ---------------- markdown handling ----------------
 def read_page(slug):
-    with open(os.path.join(SRC, slug + ".md"), encoding="utf-8") as f:
+    import glob
+    # Prefer a section subfolder copy (e.g. financial-freedom/<slug>.md); fall back to the flat file.
+    cands = glob.glob(os.path.join(SRC, "*", slug + ".md"))
+    path = cands[0] if cands else os.path.join(SRC, slug + ".md")
+    with open(path, encoding="utf-8") as f:
         text = f.read()
     title = None
     if text.startswith("---"):
@@ -227,6 +231,8 @@ USED_IMAGES = set()
 
 def postprocess_html(html, depth):
     rel = "../" * depth
+    # normalize any path prefix before images/ (Obsidian may store vault-relative image paths)
+    html = re.sub(r'(src|href)="(?:[^"]*/)?(images/[^"]+)"', r'\1="\2"', html)
     # collect + rewrite image srcs
     def img_src(m):
         src = m.group(1)
@@ -352,9 +358,14 @@ def chapter_page(slug, kicker_html, body_html, pn_html, title, active):
 
 # ---------------- build ----------------
 def build():
-    if os.path.exists(OUT):
-        shutil.rmtree(OUT)
-    os.makedirs(OUT)
+    os.makedirs(OUT, exist_ok=True)
+    # Refresh ONLY generated content sections. Never delete hand-made files:
+    # tools/, CNAME, style.css, _source/, .git/, README.md, .gitignore, images/.
+    # (index.html and 404.html below are overwritten in place; images/ is additive.)
+    for gen in ("financial-freedom", "productivity", "life", "privacy", "disclaimer"):
+        d = os.path.join(OUT, gen)
+        if os.path.isdir(d):
+            shutil.rmtree(d)
 
     # --- financial freedom chapters ---
     for pi, (part_title, chapters) in enumerate(FF_PARTS):

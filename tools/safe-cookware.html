@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safe cookware finder</title>
+<meta name="description" content="Filter skillets by what the manufacturer's own California disclosure actually says about forever chemicals. Every row links to the filing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fafaf8; --fg:#1a1a1a; --muted:#666; --card:#fff; --border:#e2e2dd; --accent:#2f6f4f; --accent-soft:#e8f2ec; --chip:#f0f0ec;
+          --ok:#2f6f4f; --ok-soft:#e8f2ec; --warn:#8a6100; --warn-soft:#fbf1dc; --bad:#a33a2a; --bad-soft:#fbeae6; --neutral:#5a5a63; --neutral-soft:#eeeef0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --fg:#e8e8e6; --muted:#9a9a97; --card:#1e1e21; --border:#2e2e33; --accent:#6fbf94; --accent-soft:#213a2e; --chip:#26262b;
+            --ok:#6fbf94; --ok-soft:#213a2e; --warn:#dbab55; --warn-soft:#3a2f18; --bad:#e08b78; --bad-soft:#3a221d; --neutral:#a6a6ad; --neutral-soft:#2a2a30; }
+  }
+  * { box-sizing:border-box; }
+  html { font-size:115%; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+
+  /* ---- site header + navbar (matches adam-costa.com) ---- */
+  .site-header { width:100%; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .site-header .bar { max-width:1060px; margin:0 auto; padding:20px 20px 16px; display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.5rem 1.5rem; }
+  .site-header .site-name { font-family:"Newsreader", Georgia, serif; font-weight:600; font-size:1.15rem; color:var(--fg); text-decoration:none; letter-spacing:.01em; }
+  .site-header .site-name:hover { color:#c2410c; }
+  .site-header nav { display:flex; flex-wrap:wrap; gap:1.1rem; font-family:"Inter", system-ui, sans-serif; font-size:.9rem; }
+  .site-header .nav-item { position:relative; }
+  .site-header .nav-item > a { color:var(--muted); text-decoration:none; }
+  .site-header .nav-item > a:hover { color:#c2410c; }
+  .site-header .nav-item > a.active { color:var(--fg); font-weight:500; }
+  .site-header .dropdown { display:none; position:absolute; top:100%; left:50%; transform:translateX(-50%); z-index:50; min-width:14rem; max-width:90vw; max-height:70vh; overflow-y:auto; background:var(--card); border:1px solid var(--border); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,.14); padding:.45rem 0; }
+  .site-header .nav-item:last-child .dropdown { left:auto; right:0; transform:none; }
+  .site-header .nav-item:hover .dropdown, .site-header .nav-item:focus-within .dropdown { display:block; }
+  .site-header .dropdown a { display:block; padding:.32rem .95rem; color:var(--fg); text-decoration:none; font-size:.82rem; line-height:1.4; white-space:nowrap; }
+  .site-header .dropdown a:hover { background:var(--accent-soft, rgba(127,127,127,.12)); color:#c2410c; }
+  @media (max-width:640px) { .site-header .dropdown { display:none !important; } }
+
+  main { max-width:1060px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 8px; max-width:60ch; }
+  .stamp { font-size:.78rem; color:var(--muted); margin:0 0 24px; }
+
+  .controls { position:sticky; top:0; background:var(--bg); padding:12px 0 14px; z-index:5; border-bottom:1px solid var(--border); margin-bottom:20px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  .row:last-child { margin-bottom:0; }
+  .row-label { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); width:100%; margin-bottom:-2px; }
+
+  .chip { border:1px solid var(--border); background:var(--chip); color:var(--fg); border-radius:999px; padding:5px 13px; font-size:.85rem; cursor:pointer; transition:all .12s; font-family:inherit; }
+  .chip:hover { border-color:var(--accent); }
+  .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark) { .chip.on { color:#10160f; } }
+
+  select, input[type="search"] { border:1px solid var(--border); background:var(--card); color:var(--fg); border-radius:8px; padding:7px 10px; font-size:.9rem; font-family:inherit; }
+  input[type="search"] { flex:1; min-width:160px; }
+  select:focus, input:focus { outline:none; border-color:var(--accent); }
+  .reset { border:none; background:none; color:var(--muted); font-size:.82rem; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0 4px; }
+  .reset:hover { color:var(--accent); }
+
+  .count { font-size:.85rem; color:var(--muted); margin:0 0 16px; }
+  .count b { color:var(--fg); }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; }
+  .pan { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; display:flex; flex-direction:column; }
+  .pan h2 { font-size:1.02rem; margin:0; color:var(--accent); }
+  .pan .brand { font-size:.8rem; color:var(--muted); margin:1px 0 10px; }
+  .status { display:inline-flex; align-items:center; gap:6px; font-size:.75rem; font-weight:600; border-radius:999px; padding:3px 11px; margin-bottom:8px; align-self:flex-start; letter-spacing:.01em; }
+  .status.ok { background:var(--ok-soft); color:var(--ok); }
+  .status.warn { background:var(--warn-soft); color:var(--warn); }
+  .status.bad { background:var(--bad-soft); color:var(--bad); }
+  .status.neutral { background:var(--neutral-soft); color:var(--neutral); }
+  .note { font-size:.82rem; color:var(--muted); margin:0 0 12px; }
+  .specs { display:flex; flex-wrap:wrap; gap:5px; margin:0 0 12px; }
+  .spec { font-size:.7rem; background:var(--chip); color:var(--fg); border:1px solid var(--border); border-radius:999px; padding:2px 9px; }
+  .spec.dim { color:var(--muted); }
+  .links { margin-top:auto; font-size:.8rem; display:flex; flex-wrap:wrap; gap:14px; }
+  .links a { color:var(--accent); text-decoration:none; }
+  .links a:hover { text-decoration:underline; }
+  .links span.none { color:var(--muted); }
+
+  .empty { text-align:center; color:var(--muted); padding:60px 0; }
+
+  .explainer { margin-top:48px; padding-top:32px; border-top:1px solid var(--border); max-width:68ch; }
+  .explainer h2 { font-size:1.2rem; margin:32px 0 8px; }
+  .explainer h2:first-child { margin-top:0; }
+  .explainer h3 { font-size:1rem; margin:22px 0 4px; }
+  .explainer p { font-size:.93rem; }
+  .explainer ul { font-size:.93rem; padding-left:1.2rem; }
+  .explainer a { color:var(--accent); }
+  .callout { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:14px 18px; font-size:.9rem; }
+  footer { margin-top:40px; font-size:.8rem; color:var(--muted); }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="site-name" href="/">Adam Costa</a>
+    <nav>
+      <div class="nav-item"><a href="../financial-freedom/">Financial freedom</a>
+        <div class="dropdown">
+          <a href="../financial-freedom/ff1-the-exact-roadmap/">1. The exact roadmap</a>
+          <a href="../financial-freedom/how-much-money-do-i-need-to-retire-at-40/">2. How much do you need?</a>
+          <a href="../financial-freedom/levels-of-financial-freedom/">3. Levels of financial freedom</a>
+          <a href="../financial-freedom/difference-between-assets-liabilities/">4. Assets vs. liabilities</a>
+          <a href="../financial-freedom/housing/">5. Housing</a>
+          <a href="../financial-freedom/taxes/">6. Taxes</a>
+          <a href="../financial-freedom/transportation/">7. Transportation</a>
+          <a href="../financial-freedom/ask-for-a-raise/">8. Ask for a raise</a>
+          <a href="../financial-freedom/work-remotely/">9. Work remotely</a>
+          <a href="../financial-freedom/creating-assets/">10. Create assets</a>
+          <a href="../financial-freedom/consulting/">11. Become a consultant</a>
+          <a href="../financial-freedom/buying-businesses/">12. Buy businesses</a>
+          <a href="../financial-freedom/investment-order/">13. Investment order</a>
+          <a href="../financial-freedom/asset-allocation/">14. Asset allocation</a>
+          <a href="../financial-freedom/build-wealth-automatically/">15. Automate your investments</a>
+          <a href="../financial-freedom/withdraw-your-money/">16. Withdraw your money</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="../productivity/">Productivity</a>
+        <div class="dropdown">
+          <a href="../productivity/introduction-what-youll-get-in-this-course/">Introduction</a>
+          <a href="../productivity/chapter-1-find-your-purpose/">1. Find your purpose</a>
+          <a href="../productivity/chapter-2-pinpoint-and-prioritize-your-goals/">2. Pinpoint your goals</a>
+          <a href="../productivity/chapter-3-optimize-your-workflow/">3. Optimize your workflow</a>
+          <a href="../productivity/chapter-4-maximize-your-willpower/">4. Maximize your willpower</a>
+          <a href="../productivity/chapter-5-build-rock-solid-routines/">5. Build rock-solid routines</a>
+          <a href="../productivity/chapter-6-block-distractions/">6. Block distractions</a>
+          <a href="../productivity/chapter-7-follow-through/">7. Follow through</a>
+          <a href="../productivity/conclusion-what-to-do-next/">Conclusion</a>
+          <a href="../productivity/additional-resources/">More resources</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="../life/">Life</a>
+        <div class="dropdown">
+          <a href="../life/sleepless/">Sleep(less)</a>
+          <a href="../life/journey-through-the-gi-tract/">Journey through the GI tract</a>
+          <a href="../life/knots/">Knots</a>
+          <a href="../life/save-money-by-traveling/">Quit yer job and travel</a>
+          <a href="../life/media-appearances/">Media appearances</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="/tools/" class="active">Tools</a>
+        <div class="dropdown">
+          <a href="/tools/fire-calculator.html">FIRE calculator</a>
+          <a href="/tools/where-to-go.html">Where to go when</a>
+          <a href="/tools/exhale.html">Exhale breathing timer</a>
+          <a href="/tools/safe-cookware.html">Safe cookware finder</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>Safe cookware finder</h1>
+  <p class="sub">Skillets, filtered by what the manufacturer's own California disclosure actually says about forever chemicals. Every row links to the filing so you can read it yourself.</p>
+  <p class="stamp">Disclosure data last checked <span id="stamp">—</span>. <a href="#how" style="color:var(--accent)">How to read this</a>.</p>
+
+  <div class="controls">
+    <div class="row">
+      <span class="row-label">Size</span>
+      <button class="chip" data-filter="size" data-value="10">10 inch</button>
+      <button class="chip" data-filter="size" data-value="12">12 inch</button>
+    </div>
+    <div class="row">
+      <span class="row-label">What the disclosure says</span>
+      <button class="chip" data-filter="status" data-value="no-pfas">No forever chemicals</button>
+      <button class="chip" data-filter="status" data-value="not-listed">Line not named in disclosure</button>
+      <button class="chip" data-filter="status" data-value="unverified-no">Brand says no, no filing found</button>
+      <button class="chip" data-filter="status" data-value="unclear">Couldn't determine</button>
+      <button class="chip" data-filter="status" data-value="pfas">Contains, per the brand</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Material</span>
+      <button class="chip" data-filter="material" data-value="Cast iron">Cast iron</button>
+      <button class="chip" data-filter="material" data-value="Carbon steel">Carbon steel</button>
+      <button class="chip" data-filter="material" data-value="Stainless steel">Stainless steel</button>
+      <button class="chip" data-filter="material" data-value="Ceramic coated">Ceramic coated</button>
+      <button class="chip" data-filter="material" data-value="Pure ceramic">Pure ceramic</button>
+      <button class="chip" data-filter="material" data-value="Titanium">Titanium</button>
+      <button class="chip" data-filter="material" data-value="PTFE nonstick">PTFE nonstick</button>
+      <button class="chip" data-filter="material" data-value="Hybrid">Hybrid</button>
+    </div>
+    <div class="row">
+      <span class="row-label">Practical</span>
+      <button class="chip" id="f-induction">Works on induction</button>
+      <button class="chip" id="f-dishwasher">Dishwasher safe</button>
+      <button class="chip" id="f-filing">Has a published filing</button>
+      <select id="f-oven">
+        <option value="">Any oven rating</option>
+        <option value="450">Oven safe to 450&deg;F+</option>
+        <option value="500">Oven safe to 500&deg;F+</option>
+        <option value="600">Oven safe to 600&deg;F+</option>
+        <option value="800">Oven safe to 800&deg;F+</option>
+      </select>
+      <select id="f-price">
+        <option value="">Any price</option>
+        <option value="under50">Under $50</option>
+        <option value="50to99">$50 to $99</option>
+        <option value="100to199">$100 to $199</option>
+        <option value="200plus">$200 and up</option>
+      </select>
+    </div>
+    <div class="row">
+      <input type="search" id="q" placeholder="Search brand or product&hellip;" aria-label="Search brand or product">
+      <button class="reset" id="reset">Clear all</button>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Nothing matches that combination. Try loosening a filter.</div>
+
+  <section class="explainer" id="how">
+    <h2>How to read this</h2>
+
+    <div class="callout">
+      <strong>This tool reports, it does not judge.</strong> Nothing here says a pan is safe or unsafe. Every row says one thing only: what the manufacturer put in its own legally required filing. Think of it as a library catalogue, not a doctor's note. If the filing and your own judgement disagree, trust your judgement and read the filing.
+    </div>
+
+    <h2>Three labels that sound the same and are not</h2>
+    <p>The confusion in this aisle is not an accident. Three phrases get used almost interchangeably on packaging, and they mean very different things.</p>
+    <ul>
+      <li><strong>PFAS-free</strong> means the whole family of forever chemicals was not intentionally added. This is the broad claim.</li>
+      <li><strong>PFOA-free</strong> means one older, now largely phased-out chemical was not used. Almost every pan sold today can say this. It rules out one member of a family of thousands.</li>
+      <li><strong>PTFE-free</strong> means the pan does not use the traditional Teflon-style coating. Useful, but PTFE is one member of the family too.</li>
+    </ul>
+    <p>It is the BPA-free sticker all over again. Swap one chemical, keep the reassuring label. A pan can honestly advertise "PFOA-free" on the front of the box while its own California filing lists forever chemicals on the back.</p>
+
+    <h2>Where the data comes from</h2>
+    <p>California's Safer Food Packaging and Cookware Act, better known as AB 1200, requires any manufacturer selling cookware in California to publish a page listing the chemicals it intentionally adds that appear on the state's designated list. Because forever chemicals are listed as an entire class, adding any one of them triggers the disclosure. Since January 2024 the same information also has to appear on the label.</p>
+    <p>That means the strongest sentence this tool can give you is not an opinion from a review site. It is the manufacturer's own legal filing, linked on every row.</p>
+    <p>The brand-level groundwork here is not mine. The nonprofit <a href="https://defendourhealth.org/toxic-free-products/find-top-cookware-brands-materials-disclosures/" rel="noopener">Defend Our Health</a> reviewed more than 200 cookware brands, hunted down their filings, and published a searchable directory covering over 10,000 products. Their work is the spine of this page and it is worth visiting directly. What this tool adds is the layer they deliberately left off: individual pans, with the practical specifications you actually shop by.</p>
+
+    <h2>What each status means</h2>
+    <ul>
+      <li><strong>No forever chemicals.</strong> The brand filed a disclosure and it reports none intentionally added.</li>
+      <li><strong>Line not named in disclosure.</strong> The brand does use forever chemicals, but only in specific product lines it names, and this pan's line is not one of them. This is the most common situation for a good stainless or carbon steel pan from a brand that also sells nonstick.</li>
+      <li><strong>Brand says no, no filing found.</strong> The brand states it uses none, but no filing could be located. Sometimes that is because none is required. It is a weaker signal than a published filing, not evidence of a problem.</li>
+      <li><strong>Couldn't determine.</strong> No filing and no clear public statement.</li>
+      <li><strong>Contains, per the brand.</strong> This pan's line is named in the manufacturer's own disclosure. Included on purpose, because knowing which pans are in this bucket is half the point.</li>
+    </ul>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li>Disclosures change. Brands reformulate, and a filing accurate in June may be stale by December. Check the link before you buy.</li>
+      <li>Some filings cover a brand, not a pan. Where a brand names lines rather than model numbers, this tool maps the pan to the line and says so.</li>
+      <li>Specifications come from manufacturer pages and are shown as blank where they could not be confirmed. A blank means unverified, not zero.</li>
+      <li>Prices are bands, not quotes, and move constantly.</li>
+      <li>This is a starter set of skillets, not the whole market. More coming.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Built on public disclosure data. Brand groundwork by <a href="https://defendourhealth.org/toxic-free-products/find-top-cookware-brands-materials-disclosures/" rel="noopener">Defend Our Health</a>. Not medical advice, and no affiliate links on this page. Spotted something wrong? That is the most useful message you could send me.</p>
+    <p><a href="/tools/">&larr; All tools</a></p>
+  </footer>
+</main>
+
+<script src="cookware-data.js"></script>
+<script>
+(function () {
+  var DATA = window.COOKWARE || [];
+  var STATUS = {
+    "no-pfas":       { label: "No forever chemicals disclosed", cls: "ok" },
+    "not-listed":    { label: "Line not named in disclosure",   cls: "ok" },
+    "unverified-no": { label: "Brand says no, no filing found", cls: "warn" },
+    "unclear":       { label: "Couldn't determine",             cls: "neutral" },
+    "pfas":          { label: "Contains, per the brand",        cls: "bad" }
+  };
+  var PRICE = { under50: "Under $50", "50to99": "$50–$99", "100to199": "$100–$199", "200plus": "$200+" };
+
+  var state = { size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
+
+  var grid = document.getElementById("grid");
+  var empty = document.getElementById("empty");
+  var count = document.getElementById("count");
+  document.getElementById("stamp").textContent = window.COOKWARE_UPDATED || "recently";
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function matches(p) {
+    if (state.size.length && state.size.indexOf(String(p.sizeClass)) === -1) return false;
+    if (state.status.length && state.status.indexOf(p.status) === -1) return false;
+    if (state.material.length && state.material.indexOf(p.material) === -1) return false;
+    if (state.induction && p.induction !== true) return false;
+    if (state.dishwasher && p.dishwasher !== true) return false;
+    if (state.filing && !p.disclosureUrl) return false;
+    if (state.price && p.price !== state.price) return false;
+    if (state.oven) {
+      // A pan with no stated limit (bare metal) passes; a pan with an unverified rating does not.
+      if (p.oven === null && !p.ovenNote) return false;
+      if (p.oven !== null && p.oven < Number(state.oven)) return false;
+    }
+    if (state.q) {
+      var hay = (p.brand + " " + p.product + " " + p.material + " " + p.size).toLowerCase();
+      if (hay.indexOf(state.q.toLowerCase()) === -1) return false;
+    }
+    return true;
+  }
+
+  function specChips(p) {
+    var out = [];
+    out.push('<span class="spec">' + esc(p.size) + '</span>');
+    out.push('<span class="spec">' + esc(p.material) + '</span>');
+
+    if (p.oven !== null && p.oven !== undefined) out.push('<span class="spec">Oven ' + p.oven + '&deg;F</span>');
+    else if (p.ovenNote) out.push('<span class="spec" title="' + esc(p.ovenNote) + '">No stated oven limit</span>');
+    else out.push('<span class="spec dim">Oven rating unverified</span>');
+
+    if (p.induction === true) out.push('<span class="spec">Induction</span>');
+    else if (p.induction === false) out.push('<span class="spec dim"' + (p.inductionNote ? ' title="' + esc(p.inductionNote) + '"' : '') + '>Not induction</span>');
+    else out.push('<span class="spec dim">Induction unverified</span>');
+
+    if (p.dishwasher === true) out.push('<span class="spec">Dishwasher safe</span>');
+    else if (p.dishwasher === false) out.push('<span class="spec dim"' + (p.dishwasherNote ? ' title="' + esc(p.dishwasherNote) + '"' : '') + '>Hand wash</span>');
+
+    out.push('<span class="spec">' + PRICE[p.price] + '</span>');
+    return out.join("");
+  }
+
+  function card(p) {
+    var s = STATUS[p.status];
+    var links = '<a href="' + esc(p.brandUrl) + '" target="_blank" rel="noopener nofollow">Brand site</a>';
+    links += p.disclosureUrl
+      ? '<a href="' + esc(p.disclosureUrl) + '" target="_blank" rel="noopener nofollow">Read the disclosure</a>'
+      : '<span class="none">No published filing found</span>';
+
+    return '<article class="pan">' +
+      '<h2>' + esc(p.product) + '</h2>' +
+      '<p class="brand">' + esc(p.brand) + '</p>' +
+      '<span class="status ' + s.cls + '">' + s.label + '</span>' +
+      '<p class="note">' + esc(p.statusNote) + '</p>' +
+      '<div class="specs">' + specChips(p) + '</div>' +
+      '<div class="links">' + links + '</div>' +
+      '</article>';
+  }
+
+  function render() {
+    var hits = DATA.filter(matches);
+    grid.innerHTML = hits.map(card).join("");
+    empty.hidden = hits.length > 0;
+    count.innerHTML = "<b>" + hits.length + "</b> of " + DATA.length + " skillets";
+  }
+
+  // chip filters
+  Array.prototype.forEach.call(document.querySelectorAll(".chip[data-filter]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.dataset.filter, val = btn.dataset.value;
+      var i = state[key].indexOf(val);
+      if (i === -1) { state[key].push(val); btn.classList.add("on"); }
+      else { state[key].splice(i, 1); btn.classList.remove("on"); }
+      render();
+    });
+  });
+
+  [["f-induction", "induction"], ["f-dishwasher", "dishwasher"], ["f-filing", "filing"]].forEach(function (pair) {
+    var btn = document.getElementById(pair[0]);
+    btn.addEventListener("click", function () {
+      state[pair[1]] = !state[pair[1]];
+      btn.classList.toggle("on", state[pair[1]]);
+      render();
+    });
+  });
+
+  document.getElementById("f-oven").addEventListener("change", function (e) { state.oven = e.target.value; render(); });
+  document.getElementById("f-price").addEventListener("change", function (e) { state.price = e.target.value; render(); });
+  document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    state = { size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) { c.classList.remove("on"); });
+    document.getElementById("f-oven").value = "";
+    document.getElementById("f-price").value = "";
+    document.getElementById("q").value = "";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

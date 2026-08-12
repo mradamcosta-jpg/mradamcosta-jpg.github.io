@@ -42,6 +42,7 @@
   .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
   .row:last-child { margin-bottom:0; }
   .row-label { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); width:100%; margin-bottom:-2px; }
+  .row-label .hint { text-transform:none; letter-spacing:0; font-style:normal; opacity:.85; }
 
   .chip { border:1px solid var(--border); background:var(--chip); color:var(--fg); border-radius:999px; padding:5px 13px; font-size:.85rem; cursor:pointer; transition:all .12s; font-family:inherit; }
   .chip:hover { border-color:var(--accent); }
@@ -128,6 +129,7 @@
           <a href="/tools/fire-calculator.html">FIRE calculator</a>
           <a href="/tools/where-to-go.html">Where to go when</a>
           <a href="/tools/exhale.html">Exhale breathing timer</a>
+          <a href="/tools/safe-cookware.html">Safe cookware finder</a>
         </div>
       </div>
     </nav>
@@ -144,7 +146,7 @@
       <button class="chip" data-m="0">Any</button>
     </div>
     <div class="row" id="actRow">
-      <span class="row-label">Activity</span>
+      <span class="row-label">Activity <em class="hint">— pick several to find places that have all of them</em></span>
       <button class="chip on" data-a="all">Everything</button>
     </div>
     <div class="row">
@@ -156,7 +158,7 @@
 
   <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>Nothing matches—try another month or fewer filters.</div>
+  <div class="empty" id="empty" hidden>Nothing matches all of those at once—try another month or unselect an activity.</div>
   <div class="more-wrap"><button class="more" id="more" hidden>Show more</button></div>
 
   <footer id="foot"></footer>
@@ -223,7 +225,7 @@
 
   function matches(d) {
     if (state.month && !d.m.includes(state.month)) return false;
-    if (state.acts.size && ![...state.acts].some(a => d.a.includes(a))) return false;
+    if (state.acts.size && ![...state.acts].every(a => d.a.includes(a))) return false;
     if (state.region && d.r !== state.region) return false;
     if (state.q) {
       const hay = (d.n + " " + d.c + " " + d.r).toLowerCase();
