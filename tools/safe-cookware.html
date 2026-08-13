@@ -42,6 +42,8 @@
   main { max-width:1060px; margin:0 auto; padding:40px 20px 64px; }
   h1 { font-size:1.7rem; margin:0 0 4px; }
   .sub { color:var(--muted); margin:0 0 8px; max-width:60ch; }
+  .credit { font-size:.9rem; margin:0 0 8px; max-width:60ch; }
+  .credit a { color:var(--accent); }
   .stamp { font-size:.78rem; color:var(--muted); margin:0 0 24px; }
 
   /* Deliberately NOT sticky. The filter block is tall enough that pinning it
@@ -159,14 +161,19 @@
 
 <main>
   <h1>Safe cookware finder</h1>
-  <p class="sub">Skillets, filtered by what the manufacturer's own California disclosure actually says about forever chemicals. Every row links to the filing so you can read it yourself.</p>
+  <p class="sub">Skillets and air fryers, filtered by what the manufacturer's own California disclosure actually says about forever chemicals. Every row links to the filing so you can read it yourself.</p>
+  <p class="credit">The brand research underneath this is <a href="https://defendourhealth.org/toxic-free-products/find-top-cookware-brands-materials-disclosures/" rel="noopener">Defend Our Health's</a>. They read the filings of 200+ cookware brands and published the results free, which is the only reason this tool could exist. Go have a look at what else they do.</p>
+
   <p class="stamp">Disclosure data last checked <span id="stamp">—</span>. <a href="#how" style="color:var(--accent)">How to read this</a>.</p>
 
   <div class="controls">
     <div class="row">
+      <span class="row-label">Category</span>
+      <span id="categoryChips"></span>
+    </div>
+    <div class="row" id="sizeRow">
       <span class="row-label">Size</span>
-      <button class="chip" data-filter="size" data-value="10">10 inch</button>
-      <button class="chip" data-filter="size" data-value="12">12 inch</button>
+      <span id="sizeChips"></span>
     </div>
     <div class="row">
       <span class="row-label">What the disclosure says</span>
@@ -253,8 +260,15 @@
       <li>Some filings cover a brand, not a pan. Where a brand names lines rather than model numbers, this tool maps the pan to the line and says so.</li>
       <li>Specifications come from manufacturer pages and are shown as blank where they could not be confirmed. A blank means unverified, not zero.</li>
       <li>Prices are bands, not quotes, and move constantly.</li>
-      <li>This is a starter set of skillets, not the whole market. More coming.</li>
+      <li>Skillets and air fryers so far, not the whole market. More categories coming.</li>
     </ul>
+
+    <h2>Air fryers deserve their own warning</h2>
+    <p>Air fryers are the worst category in this whole area, and it's worth knowing why before you shop.</p>
+    <p>Most air fryer baskets are coated, and the coating is usually the same family of chemicals the pan aisle has been arguing about for years. That part is at least predictable. The genuinely difficult part is that manufacturers file these disclosures <strong>by model number</strong>, and several brands sell near-identical model numbers with different coatings under the same product name.</p>
+    <p>The clearest example is Cosori's TurboBlaze 6.0-Quart. There is a version ending <code>CAF-DC601</code> and a version ending <code>CAF-DC601-C</code>. Same name on the box, same shelf, one letter apart, and the coating is not the same. Both are described in marketing language that leans on the word ceramic.</p>
+    <p>So for this category the practical advice is narrower than usual: <strong>match the model number, not the product name.</strong> Read the number on the box against the number in the filing. If a listing won't tell you its full model number, that by itself is worth knowing.</p>
+    <p>The second thing to watch is manufacture date. At least one large brand's disclosure turns on when the unit was made rather than what it's called, so the same model can answer differently depending on which one is in the warehouse.</p>
   </section>
 
   <footer>
@@ -276,7 +290,19 @@
   };
   var PRICE = { under50: "Under $50", "50to99": "$50–$99", "100to199": "$100–$199", "200plus": "$200+" };
 
-  var state = { size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
+  var CATS = window.COOKWARE_CATEGORIES || {};
+  var state = { category: [], size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
+
+  // Which categories are currently in play: the selected ones, or all of them.
+  function activeCats() {
+    return state.category.length ? state.category : Object.keys(CATS);
+  }
+  // A spec only shows if some active category says it's meaningful.
+  function specApplies(name) {
+    return activeCats().some(function (c) {
+      return CATS[c] && CATS[c].specs.indexOf(name) !== -1;
+    });
+  }
 
   var grid = document.getElementById("grid");
   var empty = document.getElementById("empty");
@@ -290,6 +316,7 @@
   }
 
   function matches(p) {
+    if (state.category.length && state.category.indexOf(p.category) === -1) return false;
     if (state.size.length && state.size.indexOf(String(p.sizeClass)) === -1) return false;
     if (state.status.length && state.status.indexOf(p.status) === -1) return false;
     if (state.material.length && state.material.indexOf(p.material) === -1) return false;
@@ -311,19 +338,30 @@
 
   function specChips(p) {
     var out = [];
+    var specs = (CATS[p.category] && CATS[p.category].specs) || [];
     out.push('<span class="spec">' + esc(p.size) + '</span>');
     out.push('<span class="spec">' + esc(p.material) + '</span>');
 
-    if (p.oven !== null && p.oven !== undefined) out.push('<span class="spec">Oven ' + p.oven + '&deg;F</span>');
-    else if (p.ovenNote) out.push('<span class="spec" title="' + esc(p.ovenNote) + '">No stated oven limit</span>');
-    else out.push('<span class="spec dim">Oven rating unverified</span>');
+    if (specs.indexOf("basket") !== -1 && p.basket) {
+      out.push('<span class="spec">' + esc(p.basket) + '</span>');
+    }
 
-    if (p.induction === true) out.push('<span class="spec">Induction</span>');
-    else if (p.induction === false) out.push('<span class="spec dim"' + (p.inductionNote ? ' title="' + esc(p.inductionNote) + '"' : '') + '>Not induction</span>');
-    else out.push('<span class="spec dim">Induction unverified</span>');
+    if (specs.indexOf("oven") !== -1) {
+      if (p.oven !== null && p.oven !== undefined) out.push('<span class="spec">Oven ' + p.oven + '&deg;F</span>');
+      else if (p.ovenNote) out.push('<span class="spec" title="' + esc(p.ovenNote) + '">No stated oven limit</span>');
+      else out.push('<span class="spec dim">Oven rating unverified</span>');
+    }
 
-    if (p.dishwasher === true) out.push('<span class="spec">Dishwasher safe</span>');
-    else if (p.dishwasher === false) out.push('<span class="spec dim"' + (p.dishwasherNote ? ' title="' + esc(p.dishwasherNote) + '"' : '') + '>Hand wash</span>');
+    if (specs.indexOf("induction") !== -1) {
+      if (p.induction === true) out.push('<span class="spec">Induction</span>');
+      else if (p.induction === false) out.push('<span class="spec dim"' + (p.inductionNote ? ' title="' + esc(p.inductionNote) + '"' : '') + '>Not induction</span>');
+      else out.push('<span class="spec dim">Induction unverified</span>');
+    }
+
+    if (specs.indexOf("dishwasher") !== -1) {
+      if (p.dishwasher === true) out.push('<span class="spec">Dishwasher safe</span>');
+      else if (p.dishwasher === false) out.push('<span class="spec dim"' + (p.dishwasherNote ? ' title="' + esc(p.dishwasherNote) + '"' : '') + '>Hand wash</span>');
+    }
 
     out.push('<span class="spec">' + PRICE[p.price] + '</span>');
     return out.join("");
@@ -346,22 +384,62 @@
       '</article>';
   }
 
+  // ---- dynamic chips: categories, and sizes that depend on them ----
+  function chipHtml(filter, value, label, on) {
+    return '<button class="chip' + (on ? " on" : "") + '" data-filter="' + filter +
+           '" data-value="' + esc(value) + '">' + esc(label) + '</button>';
+  }
+
+  function buildCategoryChips() {
+    document.getElementById("categoryChips").innerHTML = Object.keys(CATS).map(function (c) {
+      var n = DATA.filter(function (p) { return p.category === c; }).length;
+      return chipHtml("category", c, c + "s (" + n + ")", state.category.indexOf(c) !== -1);
+    }).join(" ");
+  }
+
+  // Size buckets differ per category, so this rebuilds whenever the category changes.
+  function buildSizeChips() {
+    var seen = {}, chips = [];
+    activeCats().forEach(function (c) {
+      ((CATS[c] && CATS[c].sizes) || []).forEach(function (pair) {
+        if (seen[pair[0]]) return;
+        seen[pair[0]] = true;
+        chips.push(chipHtml("size", pair[0], pair[1], state.size.indexOf(pair[0]) !== -1));
+      });
+    });
+    // Drop any size selection that no longer exists under the current categories.
+    state.size = state.size.filter(function (v) { return seen[v]; });
+    document.getElementById("sizeChips").innerHTML = chips.join(" ");
+    document.getElementById("sizeRow").hidden = chips.length === 0;
+  }
+
+  // Induction and oven are meaningless for an air fryer, so they disappear.
+  function syncPracticalControls() {
+    var ind = document.getElementById("f-induction"), oven = document.getElementById("f-oven");
+    var showInd = specApplies("induction"), showOven = specApplies("oven");
+    ind.hidden = !showInd;
+    oven.hidden = !showOven;
+    if (!showInd && state.induction) { state.induction = false; ind.classList.remove("on"); }
+    if (!showOven && state.oven) { state.oven = ""; oven.value = ""; }
+  }
+
   function render() {
     var hits = DATA.filter(matches);
     grid.innerHTML = hits.map(card).join("");
     empty.hidden = hits.length > 0;
-    count.innerHTML = "<b>" + hits.length + "</b> of " + DATA.length + " skillets";
+    count.innerHTML = "<b>" + hits.length + "</b> of " + DATA.length + " products";
   }
 
-  // chip filters
-  Array.prototype.forEach.call(document.querySelectorAll(".chip[data-filter]"), function (btn) {
-    btn.addEventListener("click", function () {
-      var key = btn.dataset.filter, val = btn.dataset.value;
-      var i = state[key].indexOf(val);
-      if (i === -1) { state[key].push(val); btn.classList.add("on"); }
-      else { state[key].splice(i, 1); btn.classList.remove("on"); }
-      render();
-    });
+  // One delegated handler covers both the static and the rebuilt chips.
+  document.querySelector(".controls").addEventListener("click", function (e) {
+    var btn = e.target.closest(".chip[data-filter]");
+    if (!btn) return;
+    var key = btn.dataset.filter, val = btn.dataset.value;
+    var i = state[key].indexOf(val);
+    if (i === -1) { state[key].push(val); btn.classList.add("on"); }
+    else { state[key].splice(i, 1); btn.classList.remove("on"); }
+    if (key === "category") { buildSizeChips(); syncPracticalControls(); }
+    render();
   });
 
   [["f-induction", "induction"], ["f-dishwasher", "dishwasher"], ["f-filing", "filing"]].forEach(function (pair) {
@@ -378,14 +456,20 @@
   document.getElementById("q").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
 
   document.getElementById("reset").addEventListener("click", function () {
-    state = { size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
+    state = { category: [], size: [], status: [], material: [], induction: false, dishwasher: false, filing: false, oven: "", price: "", q: "" };
     Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) { c.classList.remove("on"); });
     document.getElementById("f-oven").value = "";
     document.getElementById("f-price").value = "";
     document.getElementById("q").value = "";
+    buildCategoryChips();
+    buildSizeChips();
+    syncPracticalControls();
     render();
   });
 
+  buildCategoryChips();
+  buildSizeChips();
+  syncPracticalControls();
   render();
 })();
 </script>
