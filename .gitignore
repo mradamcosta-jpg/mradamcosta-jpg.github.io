@@ -1,4 +1,7 @@
 .DS_Store
+__pycache__/
+*.pyc
+_source/_to_delete/
 
-# Tools now live in this same repo (Website/tools/) and publish with the site.
+# Tools live in this same repo (Website/tools/) and publish with the site.
 # The private working note stays out via Website/tools/.gitignore.
