@@ -65,17 +65,17 @@
     <select id="saved" aria-label="Saved queues"><option value="">Saved queues&hellip;</option></select>
     <button id="loadFile">Open a .txt file&hellip;</button>
     <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+    <button id="saveBtn">Save to this browser</button>
+    <button id="deleteBtn">Delete saved</button>
     <div class="spacer"></div>
     <button id="toggleEditor">Edit queue text</button>
   </div>
+  <p class="hint" id="saveState" style="margin:-8px 0 18px"></p>
 
   <div id="editorWrap" hidden>
     <textarea id="editor" spellcheck="false" placeholder="[1 Read the rules]&#10;url https://example.com/rules&#10;&#10;[2 Searches]&#10;search site:reddit.com some query"></textarea>
     <div class="bar" style="margin-top:10px">
       <button class="primary" id="parseBtn">Update groups</button>
-      <button id="saveBtn">Save as&hellip;</button>
-      <button id="deleteBtn">Delete saved</button>
-      <span class="hint" id="saveState"></span>
     </div>
     <p class="hint">Same format as your queue files: <code>[Group name]</code> headings, then <code>url &lt;address&gt;</code> or <code>search &lt;query&gt;</code> lines. Lines starting with <code>#</code> are ignored.</p>
   </div>
@@ -96,6 +96,7 @@
   var editor = document.getElementById("editor");
   var savedSel = document.getElementById("saved");
   var popupNote = document.getElementById("popupNote");
+  var lastName = "";
 
   // localStorage may be unavailable (private mode, file://). Degrade quietly.
   function store(read, value) {
@@ -206,7 +207,11 @@
   }
 
   document.getElementById("saveBtn").addEventListener("click", function () {
-    var name = prompt("Save this queue as:", savedSel.value || "safe-cookware");
+    if (!editor.value.trim()) {
+      document.getElementById("saveState").textContent = "Nothing to save yet—open a .txt file or paste a queue first.";
+      return;
+    }
+    var name = prompt("Save this queue as:", savedSel.value || lastName || "safe-cookware");
     if (!name) return;
     var all = store(true);
     all[name] = editor.value;
@@ -242,7 +247,10 @@
     r.onload = function () {
       editor.value = r.result;
       render(parse(editor.value));
-      document.getElementById("saveState").textContent = "Loaded " + f.name + ". Click Save as… to keep it.";
+      // Remember the filename so "Save to this browser" can suggest it.
+      lastName = f.name.replace(/\.txt$/i, "");
+      document.getElementById("saveState").textContent =
+        'Loaded ' + f.name + '. Click "Save to this browser" to keep it in the dropdown for next time.';
     };
     r.readAsText(f);
   });
