@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Launch queue</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --bg:#fafaf8; --fg:#1a1a1a; --muted:#666; --card:#fff; --border:#e2e2dd; --accent:#2f6f4f; --accent-soft:#e8f2ec; --chip:#f0f0ec; --warn:#8a6100; --warn-soft:#fbf1dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --fg:#e8e8e6; --muted:#9a9a97; --card:#1e1e21; --border:#2e2e33; --accent:#6fbf94; --accent-soft:#213a2e; --chip:#26262b; --warn:#dbab55; --warn-soft:#3a2f18; }
+  }
+  * { box-sizing:border-box; }
+  html { font-size:112%; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+  main { max-width:860px; margin:0 auto; padding:40px 20px 80px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 28px; }
+
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:18px; }
+  button, select { font-family:inherit; font-size:.9rem; border:1px solid var(--border); background:var(--card); color:var(--fg); border-radius:8px; padding:7px 13px; cursor:pointer; }
+  button:hover, select:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  @media (prefers-color-scheme: dark) { button.primary { color:#10160f; } }
+  button.primary:hover { opacity:.9; }
+  button:disabled { opacity:.45; cursor:default; }
+  .spacer { flex:1; }
+
+  textarea { width:100%; min-height:190px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.82rem; line-height:1.5;
+             border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:var(--card); color:var(--fg); resize:vertical; }
+  textarea:focus { outline:none; border-color:var(--accent); }
+
+  .group { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:12px; }
+  .group h2 { font-size:1rem; margin:0 0 2px; color:var(--accent); }
+  .group .meta { font-size:.78rem; color:var(--muted); margin:0 0 10px; }
+  .group ol { margin:10px 0 0; padding-left:1.4rem; font-size:.85rem; }
+  .group ol li { margin-bottom:3px; word-break:break-all; }
+  .group ol a { color:var(--fg); text-decoration:none; }
+  .group ol a:hover { color:var(--accent); text-decoration:underline; }
+  .group ol li.done a { color:var(--muted); text-decoration:line-through; }
+  details summary { cursor:pointer; font-size:.8rem; color:var(--muted); }
+  details summary:hover { color:var(--accent); }
+
+  .note { background:var(--warn-soft); color:var(--warn); border-radius:10px; padding:12px 16px; font-size:.86rem; margin:0 0 18px; }
+  .note b { color:inherit; }
+  .hint { font-size:.82rem; color:var(--muted); margin:6px 0 0; }
+  .empty { color:var(--muted); padding:30px 0; }
+  footer { margin-top:40px; font-size:.8rem; color:var(--muted); }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Launch queue</h1>
+  <p class="sub">Paste a queue, click a group, open every tab at once. Nothing is sent anywhere&mdash;your queues are stored only in this browser.</p>
+
+  <div id="popupNote" class="note" hidden>
+    <b>Chrome blocked the extra tabs.</b> Look for the blocked pop-up icon at the right-hand end of the address bar, choose <b>Always allow pop-ups from this site</b>, then click the button again. You only ever do this once.
+  </div>
+
+  <div class="bar">
+    <select id="saved" aria-label="Saved queues"><option value="">Saved queues&hellip;</option></select>
+    <button id="loadFile">Open a .txt file&hellip;</button>
+    <input type="file" id="fileInput" accept=".txt,text/plain" hidden>
+    <div class="spacer"></div>
+    <button id="toggleEditor">Edit queue text</button>
+  </div>
+
+  <div id="editorWrap" hidden>
+    <textarea id="editor" spellcheck="false" placeholder="[1 Read the rules]&#10;url https://example.com/rules&#10;&#10;[2 Searches]&#10;search site:reddit.com some query"></textarea>
+    <div class="bar" style="margin-top:10px">
+      <button class="primary" id="parseBtn">Update groups</button>
+      <button id="saveBtn">Save as&hellip;</button>
+      <button id="deleteBtn">Delete saved</button>
+      <span class="hint" id="saveState"></span>
+    </div>
+    <p class="hint">Same format as your queue files: <code>[Group name]</code> headings, then <code>url &lt;address&gt;</code> or <code>search &lt;query&gt;</code> lines. Lines starting with <code>#</code> are ignored.</p>
+  </div>
+
+  <div id="groups"></div>
+  <div class="empty" id="empty">Paste a queue above, or open one of your <code>.txt</code> files, to get started.</div>
+
+  <footer>
+    <p>Unlisted utility page. <a href="/tools/">All tools</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var KEY = "launchQueues";
+  var groupsEl = document.getElementById("groups");
+  var emptyEl = document.getElementById("empty");
+  var editor = document.getElementById("editor");
+  var savedSel = document.getElementById("saved");
+  var popupNote = document.getElementById("popupNote");
+
+  // localStorage may be unavailable (private mode, file://). Degrade quietly.
+  function store(read, value) {
+    try {
+      if (read) return JSON.parse(localStorage.getItem(KEY) || "{}");
+      localStorage.setItem(KEY, JSON.stringify(value));
+      return true;
+    } catch (e) { return read ? {} : false; }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // Same grammar as the .txt queue files.
+  function parse(text) {
+    var groups = [], current = null;
+    text.split("\n").forEach(function (raw) {
+      var line = raw.trim();
+      if (!line || line.charAt(0) === "#") return;
+      var m = line.match(/^\[(.+)\]$/);
+      if (m) { current = { name: m[1], urls: [] }; groups.push(current); return; }
+      if (!current) { current = { name: "Ungrouped", urls: [] }; groups.push(current); }
+      if (/^url\s+/i.test(line)) {
+        current.urls.push(line.replace(/^url\s+/i, ""));
+      } else if (/^search\s+/i.test(line)) {
+        current.urls.push("https://www.google.com/search?q=" + encodeURIComponent(line.replace(/^search\s+/i, "")));
+      } else if (/^https?:\/\//i.test(line)) {
+        current.urls.push(line);   // bare URLs work too
+      }
+    });
+    return groups.filter(function (g) { return g.urls.length; });
+  }
+
+  function render(groups) {
+    emptyEl.hidden = groups.length > 0;
+    groupsEl.innerHTML = groups.map(function (g, gi) {
+      return '<div class="group">' +
+        '<h2>' + esc(g.name) + '</h2>' +
+        '<p class="meta">' + g.urls.length + (g.urls.length === 1 ? " tab" : " tabs") + '</p>' +
+        '<button class="primary" data-open="' + gi + '">Open all ' + g.urls.length + '</button> ' +
+        '<button data-step="' + gi + '">Open next one</button> ' +
+        '<button data-copy="' + gi + '">Copy list</button>' +
+        '<details><summary>Show the links</summary><ol data-list="' + gi + '">' +
+          g.urls.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + '</a></li>'; }).join("") +
+        '</ol></details>' +
+      '</div>';
+    }).join("");
+    window.__groups = groups;
+    window.__step = {};
+  }
+
+  function openAll(urls) {
+    var blocked = 0;
+    urls.forEach(function (u, i) {
+      var w = window.open(u, "_blank");
+      if (!w || w.closed || typeof w.closed === "undefined") blocked++;
+    });
+    popupNote.hidden = blocked === 0;
+    if (blocked) popupNote.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  groupsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    var g;
+    if (btn.dataset.open !== undefined) {
+      g = window.__groups[btn.dataset.open];
+      openAll(g.urls);
+    } else if (btn.dataset.step !== undefined) {
+      var gi = btn.dataset.step;
+      g = window.__groups[gi];
+      var n = window.__step[gi] || 0;
+      if (n >= g.urls.length) { btn.textContent = "All opened"; btn.disabled = true; return; }
+      window.open(g.urls[n], "_blank");           // one per click is never blocked
+      var li = groupsEl.querySelector('[data-list="' + gi + '"]').children[n];
+      if (li) li.classList.add("done");
+      window.__step[gi] = n + 1;
+      btn.textContent = window.__step[gi] >= g.urls.length ? "All opened" : "Open next one (" + (g.urls.length - window.__step[gi]) + " left)";
+      if (window.__step[gi] >= g.urls.length) btn.disabled = true;
+    } else if (btn.dataset.copy !== undefined) {
+      g = window.__groups[btn.dataset.copy];
+      navigator.clipboard.writeText(g.urls.join("\n")).then(function () {
+        var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1200);
+      });
+    }
+  });
+
+  // ---- editor, saving, loading ----
+  document.getElementById("toggleEditor").addEventListener("click", function () {
+    var w = document.getElementById("editorWrap");
+    w.hidden = !w.hidden;
+    this.textContent = w.hidden ? "Edit queue text" : "Hide editor";
+  });
+
+  document.getElementById("parseBtn").addEventListener("click", function () {
+    render(parse(editor.value));
+  });
+
+  function refreshSaved(selectName) {
+    var all = store(true);
+    var names = Object.keys(all).sort();
+    savedSel.innerHTML = '<option value="">Saved queues&hellip;</option>' +
+      names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join("");
+    if (selectName) savedSel.value = selectName;
+  }
+
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    var name = prompt("Save this queue as:", savedSel.value || "safe-cookware");
+    if (!name) return;
+    var all = store(true);
+    all[name] = editor.value;
+    var ok = store(false, all);
+    document.getElementById("saveState").textContent = ok ? "Saved." : "This browser won't let me save, but the queue still works right now.";
+    refreshSaved(name);
+  });
+
+  document.getElementById("deleteBtn").addEventListener("click", function () {
+    var name = savedSel.value;
+    if (!name || !confirm('Delete the saved queue "' + name + '"?')) return;
+    var all = store(true);
+    delete all[name];
+    store(false, all);
+    refreshSaved();
+    document.getElementById("saveState").textContent = "Deleted.";
+  });
+
+  savedSel.addEventListener("change", function () {
+    var all = store(true);
+    if (!this.value || !(this.value in all)) return;
+    editor.value = all[this.value];
+    render(parse(editor.value));
+  });
+
+  document.getElementById("loadFile").addEventListener("click", function () {
+    document.getElementById("fileInput").click();
+  });
+  document.getElementById("fileInput").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      editor.value = r.result;
+      render(parse(editor.value));
+      document.getElementById("saveState").textContent = "Loaded " + f.name + ". Click Save as… to keep it.";
+    };
+    r.readAsText(f);
+  });
+
+  refreshSaved();
+  var all = store(true);
+  var names = Object.keys(all);
+  if (names.length) { savedSel.value = names[0]; editor.value = all[names[0]]; render(parse(editor.value)); }
+})();
+</script>
+</body>
+</html>
