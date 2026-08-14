@@ -197,7 +197,7 @@ If your income is relatively low, you are better off investing in a Roth IRA bec
 
 ## 6. Max your 401(k) {: #Max-your-401k }
 
-This one's pretty simple. In [step 3](#Max-your-401k-match) you funded your 401(k) to get the maximum matching dollars from your employer. In [step 5](#Max-your-Individual-Retirement-Accounts), you maxed out your IRA because an IRA gives you greater flexibility and lower fees than a 401(k). 
+This one's pretty simple. In [step 2](#Max-your-401k-match) you funded your 401(k) to get the maximum matching dollars from your employer. In [step 5](#Max-your-Individual-Retirement-Accounts), you maxed out your IRA because an IRA gives you greater flexibility and lower fees than a 401(k). 
 
 Now, put as much money as you can into your 401(k) to enjoy the tax breaks. Note: use [this Google link](https://www.google.com/search?q=current+limits+for+401(k)+contributions&oq=current+limits+for+401(k)+contributions) to see the current limits for 401(k) contributions.
 
