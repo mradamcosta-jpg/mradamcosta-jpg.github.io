@@ -34,7 +34,7 @@ Invest in the following order:
 
 - [Step 7: Invest the remainder in a taxable account. ](#-Invest-the-remainder-in-a-taxable-account)
 
-## 1. Create an emergency fund
+## 1. Create an emergency fund {: #Create-an-emergency-fund }
 
 Bad things happen. So when they do, be prepared. Put your money in an account that guarantees the principle, is highly liquid, and ideally offers a rate of return (even if it's 1%).
 
@@ -50,7 +50,7 @@ Based on the above criteria, your options are:
 
 **All you need to know:** Your emergency fund is good defense: save up 1–6 months expenses—whatever amount will let you sleep at night—keep it in a standalone account, and proceed to the next step. 
 
-## 2. Max your 401(k) up to your company's match (usually 3–6% of your pay)
+## 2. Max your 401(k) up to your company's match (usually 3–6% of your pay) {: #Max-your-401k-match }
 
 This is free money. Take it. If your employer offers to match your contribution, that is **literally doubling your money** with the click of a button. You won't get a better return anywhere else.
 
@@ -58,7 +58,7 @@ But for now, only contribute as much as your employer is willing to match—and 
 
 **All you need to know:** Find out how much money your employer matches. Contribute that exact amount for now. You may contribute more when you get to [step 6](#Max-your-401k) below.
 
-## 3. Pay off your debt 
+## 3. Pay off your debt {: #Pay-off-your-existing-consumer-debts }
 
 Debt sucks. Pay your debt off as quickly as possible. Compound interest is a real thing—and while it works great for growing assets, it works against you in the form of debt. 
 
@@ -92,7 +92,7 @@ However, and this is incredibly important, **Option 2 may be better for you if i
 
 **All you need to know:** If you have debt, pay this off asap. It's the complete opposite of building wealth.
 
-## 4. Max your Health Savings Account (HSA)
+## 4. Max your Health Savings Account (HSA) {: #Max-your-Health-Savings-Account }
 
 A Health Savings Account is the only investment vehicle that lets you invest, grow, and withdraw tax-free. 
 
@@ -128,7 +128,7 @@ If you've invested $10,000 into your HSA...
 
 **All you need to know:** HSAs let you invest with tax-free dollars. Your money grows tax-free, and you withdraw it tax-free. To qualify, you must have a high-deductible insurance plan; to withdraw your money tax-free, you must have receipts proving you've spent an equivalent amount on medical expenses over the years.
 
-## 5. Max your Individual Retirement Accounts (IRA)
+## 5. Max your Individual Retirement Accounts (IRA) {: #Max-your-Individual-Retirement-Accounts }
 
 IRAs come in several flavors: while each are tasty, finding the right flavor for you depends on several factors. Let's review each option, noting their subtle—and not so subtle—differences, before sinking your teeth in your preferred choice.
 
@@ -195,7 +195,7 @@ If your income is relatively low, you are better off investing in a Roth IRA bec
   
 **Bonus tip:** If you plan on making significantly less money in any year—either by working less, taking a lower-paying job, or just enjoying some good ole' time off—you can use a Roth Ladder to convert your Traditional IRA to a Roth, tax-free.
 
-## 6. Max your 401(k)
+## 6. Max your 401(k) {: #Max-your-401k }
 
 This one's pretty simple. In [step 3](#Max-your-401k-match) you funded your 401(k) to get the maximum matching dollars from your employer. In [step 5](#Max-your-Individual-Retirement-Accounts), you maxed out your IRA because an IRA gives you greater flexibility and lower fees than a 401(k). 
 
@@ -203,8 +203,7 @@ Now, put as much money as you can into your 401(k) to enjoy the tax breaks. Note
 
 **All you need to know:** After maxing your IRA, max your 401(k) contribution. Pretty simple.
 
-##   
- 7. Invest the remainder in a taxable account
+## 7. Invest the remainder in a taxable account {: #-Invest-the-remainder-in-a-taxable-account }
 
 Rock on! You made it to the last step. 
 

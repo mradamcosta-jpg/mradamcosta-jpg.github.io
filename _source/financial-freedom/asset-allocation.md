@@ -55,7 +55,7 @@ This is a long article. I've included links to each section below so you can ski
 - [How taxes affect your investment options](#how-taxes-affect-allocation)
 - [Rebalance your allocation—a few ways to do it right](#rebalance-allocation)
 
-## Asset allocation: why you need it
+## Asset allocation: why you need it {: #what-asset-allocation-is }
 
 Francis Bacon said:
 
@@ -87,7 +87,7 @@ But the point is: buying uncorrelated assets reduces your exposure to all types 
 
 **Key point:** Asset allocation allows you to diversify your investment and reduces all types of risk.
 
-## Understand your risk tolerance
+## Understand your risk tolerance {: #risk-tolerance }
 
 Every investment is risky:
 
@@ -111,7 +111,7 @@ The same goes for assets. Just because an asset is volatile doesn't make it risk
 
 Before we look at assets, however, we need to identify the risks. 
 
-## The 7 types of risk—and how to reduce them
+## The 7 types of risk—and how to reduce them {: #types-of-investment-risk }
 
 ### Risk 1: Inflation risk (or purchasing power risk)
 
@@ -211,7 +211,7 @@ Don't tie up large amounts of capital in assets that suffer liquidity risk. If 9
 
 **Key point:** all seven types of risk can be summarized in one risk: the risk of outliving your money. 
 
-## The types of assets to invest in
+## The types of assets to invest in {: #types-of-assets-to-buy }
 
 OK, now that we've looked at the seven types of risk—inflation, currency, political, credit, country, interest rate, and liquidity risk—we can safely turn toward which assets to buy.
 
@@ -320,9 +320,9 @@ The financial planner and Wall Street advisor Ric Edelman explains his views on 
 
 https://www.youtube.com/watch?v=pMKkM3qpA7k
 
-## Example allocations to get you started
+## Example allocations to get you started {: #asset-allocation-examples }
 
-### Simple
+### Simple {: #simple }
 
 Want simple? I mean brain-dead, set-and-forget *for decades* simple? Then this is the approach for you.
 
@@ -406,7 +406,7 @@ Here's a funny thing about risk and portfolios: **the safest portfolios often co
 
 Now that we've looked at several example allocations—including what asset classes to buy, and how much—let's look at which accounts each asset class belongs in. There is only one factor that matters: taxes.
 
-## Taxes: how they affect your investment options
+## Taxes: how they affect your investment options {: #how-taxes-affect-allocation }
 
 If there's one thing you take away from this section, make it this: **decide your asset allocation *****first*****, then consider the tax situation last.** Your allocation is, without a doubt, the most important part—so focus on that first.
 
@@ -466,7 +466,7 @@ That's pretty sweet.
 
 I recommend you read the [article on investment order](https://adam-costa.com/financial-freedom/automate-scale-your-investments/investment-order/) to learn more about this process.
 
-## Rebalance your allocation—a few ways to do it right
+## Rebalance your allocation—a few ways to do it right {: #rebalance-allocation }
 
 Over time your investments allocation will drift from each other. This is natural. For example, if your US stocks soar, you'll go from 60% stocks to 90% stocks—which is way out of line from your original allocation. 
 

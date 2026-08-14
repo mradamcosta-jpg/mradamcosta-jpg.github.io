@@ -270,7 +270,11 @@ def postprocess_html(html, depth):
     # responsive tables
     html = html.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
     # fix in-page anchors that don't match generated heading ids
-    ids = set(re.findall(r'id="([^"]+)"', html))
+    # document order, not a set: set iteration order varies per process (hash
+    # randomization), so an anchor needing the fuzzy fallback below resolved to a
+    # different heading on every build. Insertion order makes a given source
+    # always produce the same HTML.
+    ids = list(dict.fromkeys(re.findall(r'id="([^"]+)"', html)))
     def fix_anchor(m):
         a = m.group(1)
         if a in ids:
@@ -297,7 +301,7 @@ def postprocess_html(html, depth):
 def md_to_html(md_text, depth):
     t = preprocess(md_text)
     t = rewrite_links(t, depth)
-    html = markdown.markdown(t, extensions=["tables", "sane_lists", "toc"])
+    html = markdown.markdown(t, extensions=["tables", "sane_lists", "toc", "attr_list"])
     return postprocess_html(html, depth)
 
 # ---------------- template ----------------
