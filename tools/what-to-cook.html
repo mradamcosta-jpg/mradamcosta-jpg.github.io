@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What can I cook with this?</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Pick what is in your kitchen. See Chinese, Italian, and Indian dishes you can make now, what each ingredient goes with, and the simple methods that add the most flavor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tools-shared.css">
+<style>
+  :root { --bg:#fafaf8; --fg:#1a1a1a; --muted:#666; --card:#fff; --border:#e2e2dd; --accent:#2f6f4f; --accent-soft:#e8f2ec; --chip:#f0f0ec;
+          --warn:#8a6100; --warn-soft:#fbf1dc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151517; --fg:#e8e8e6; --muted:#9a9a97; --card:#1e1e21; --border:#2e2e33; --accent:#6fbf94; --accent-soft:#213a2e; --chip:#26262b;
+            --warn:#dbab55; --warn-soft:#3a2f18; }
+  }
+  * { box-sizing:border-box; }
+  html { font-size:115%; }
+  body { margin:0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+
+  /* site header + navbar: see tools-shared.css */
+
+  main { max-width:1060px; margin:0 auto; padding:40px 20px 64px; }
+  h1 { font-size:1.7rem; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 8px; max-width:62ch; }
+  .stamp { font-size:.78rem; color:var(--muted); margin:0 0 24px; }
+  h2 { font-size:1.2rem; margin:40px 0 4px; }
+  h2 + .hint { margin-top:0; }
+  .hint { font-size:.85rem; color:var(--muted); margin:0 0 14px; max-width:68ch; }
+
+  .controls { padding:12px 0 14px; border-bottom:1px solid var(--border); margin-bottom:8px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .row-label { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); width:100%; margin-bottom:-2px; }
+  .chip { border:1px solid var(--border); background:var(--chip); color:var(--fg); border-radius:999px; padding:5px 13px; font-size:.85rem; cursor:pointer; transition:all .12s; font-family:inherit; }
+  .chip:hover { border-color:var(--accent); }
+  .chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  @media (prefers-color-scheme: dark) { .chip[aria-pressed="true"] { color:#10160f; } }
+  details.pantry { border:1px solid var(--border); border-radius:12px; padding:10px 16px; background:var(--card); margin-bottom:12px; }
+  details.pantry > summary { cursor:pointer; font-size:.9rem; font-weight:600; }
+  details.pantry .row { margin-top:12px; }
+  .reset { border:none; background:none; color:var(--muted); font-size:.82rem; cursor:pointer; text-decoration:underline; font-family:inherit; padding:0 4px; }
+  .reset:hover { color:var(--accent); }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; }
+  .dish { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; }
+  .dish h3 { font-size:1.02rem; margin:0; color:var(--accent); }
+  .meta { font-size:.78rem; color:var(--muted); margin:1px 0 8px; }
+  .dish p { font-size:.88rem; margin:0 0 8px; }
+  .line { font-size:.8rem; color:var(--muted); margin:0 0 6px; }
+  .line b { color:var(--fg); font-weight:600; }
+  .missing { display:inline-block; font-size:.78rem; background:var(--warn-soft); color:var(--warn); border-radius:8px; padding:3px 10px; margin:0 0 8px; }
+  .dish details { font-size:.85rem; margin-top:6px; }
+  .dish summary { cursor:pointer; color:var(--accent); }
+  .dish ol { padding-left:1.2rem; margin:8px 0; }
+  .dish li { margin-bottom:4px; }
+  .tlinks { font-size:.8rem; color:var(--muted); }
+  a { color:var(--accent); }
+  .empty { color:var(--muted); padding:24px 0; }
+
+  .pair { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; }
+  .pair h3 { font-size:1rem; margin:0 0 6px; }
+  .pair dl { margin:0; font-size:.85rem; }
+  .pair dt { font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-top:6px; }
+  .pair dd { margin:0; }
+
+  .tech { max-width:72ch; }
+  .tech article { border-top:1px solid var(--border); padding:16px 0; }
+  .tech h3 { font-size:1rem; margin:0; }
+  .tech .gain { color:var(--accent); font-size:.88rem; margin:0 0 6px; }
+  .tech p { font-size:.9rem; margin:0 0 6px; }
+  .tech .src { font-size:.8rem; }
+  footer { margin-top:40px; font-size:.8rem; color:var(--muted); max-width:72ch; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <a class="site-name" href="/">Adam Costa</a>
+    <nav>
+      <div class="nav-item"><a href="../financial-freedom/">Financial freedom</a>
+        <div class="dropdown">
+          <a href="../financial-freedom/ff1-the-exact-roadmap/">1. The exact roadmap</a>
+          <a href="../financial-freedom/how-much-money-do-i-need-to-retire-at-40/">2. How much do you need?</a>
+          <a href="../financial-freedom/levels-of-financial-freedom/">3. Levels of financial freedom</a>
+          <a href="../financial-freedom/difference-between-assets-liabilities/">4. Assets vs. liabilities</a>
+          <a href="../financial-freedom/housing/">5. Housing</a>
+          <a href="../financial-freedom/taxes/">6. Taxes</a>
+          <a href="../financial-freedom/transportation/">7. Transportation</a>
+          <a href="../financial-freedom/ask-for-a-raise/">8. Ask for a raise</a>
+          <a href="../financial-freedom/work-remotely/">9. Work remotely</a>
+          <a href="../financial-freedom/creating-assets/">10. Create assets</a>
+          <a href="../financial-freedom/consulting/">11. Become a consultant</a>
+          <a href="../financial-freedom/buying-businesses/">12. Buy businesses</a>
+          <a href="../financial-freedom/investment-order/">13. Investment order</a>
+          <a href="../financial-freedom/asset-allocation/">14. Asset allocation</a>
+          <a href="../financial-freedom/build-wealth-automatically/">15. Automate your investments</a>
+          <a href="../financial-freedom/withdraw-your-money/">16. Withdraw your money</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="../productivity/">Productivity</a>
+        <div class="dropdown">
+          <a href="../productivity/introduction-what-youll-get-in-this-course/">Introduction</a>
+          <a href="../productivity/chapter-1-find-your-purpose/">1. Find your purpose</a>
+          <a href="../productivity/chapter-2-pinpoint-and-prioritize-your-goals/">2. Pinpoint your goals</a>
+          <a href="../productivity/chapter-3-optimize-your-workflow/">3. Optimize your workflow</a>
+          <a href="../productivity/chapter-4-maximize-your-willpower/">4. Maximize your willpower</a>
+          <a href="../productivity/chapter-5-build-rock-solid-routines/">5. Build rock-solid routines</a>
+          <a href="../productivity/chapter-6-block-distractions/">6. Block distractions</a>
+          <a href="../productivity/chapter-7-follow-through/">7. Follow through</a>
+          <a href="../productivity/conclusion-what-to-do-next/">Conclusion</a>
+          <a href="../productivity/additional-resources/">More resources</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="../life/">Life</a>
+        <div class="dropdown">
+          <a href="../life/sleepless/">Sleep(less)</a>
+          <a href="../life/journey-through-the-gi-tract/">Journey through the GI tract</a>
+          <a href="../life/knots/">Knots</a>
+          <a href="../life/save-money-by-traveling/">Quit yer job and travel</a>
+          <a href="../life/media-appearances/">Media appearances</a>
+        </div>
+      </div>
+      <div class="nav-item"><a href="/tools/" class="active">Tools</a>
+        <div class="dropdown">
+          <a href="/tools/fire-calculator.html">FIRE calculator</a>
+          <a href="/tools/where-to-go.html">Where to go when</a>
+          <a href="/tools/exhale.html">Exhale breathing timer</a>
+          <a href="/tools/safe-cookware.html">Safe cookware finder</a>
+          <a href="/tools/what-to-cook.html">What can I cook with this?</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>What can I cook with this?</h1>
+  <p class="sub">Pick what is in your kitchen. You get Chinese, Italian, and Indian dishes you can make now, the dishes that are one or two items away, and what each ingredient goes with. Most dishes are protein and vegetables. The Roman pastas are the exception.</p>
+  <p class="stamp" id="stamp"></p>
+
+  <section class="controls" aria-label="What you have">
+    <div id="pickers"></div>
+    <details class="pantry">
+      <summary>Pantry—set it once, and your browser remembers it</summary>
+      <p class="hint" style="margin-top:8px">Salt, sugar, black pepper, and cooking oil are assumed.</p>
+      <div id="pantry"></div>
+    </details>
+    <div class="row">
+      <span class="row-label">Cuisine</span>
+      <span id="cuisines"></span>
+      <button class="reset" id="reset" type="button">Clear what I picked</button>
+    </div>
+  </section>
+
+  <div aria-live="polite">
+    <h2 id="ready-h">Dishes you can make now</h2>
+    <div id="ready" class="grid"></div>
+
+    <h2 id="near-h">Dishes that are one or two items away</h2>
+    <div id="near" class="grid"></div>
+  </div>
+
+  <h2>Templates that fit what you picked</h2>
+  <p class="hint">A template is a method without a fixed ingredient list. Learn the steps once, then change the protein and the vegetables.</p>
+  <div id="improv" class="grid"></div>
+
+  <h2>What goes with what you picked</h2>
+  <p class="hint">These are the classic partners in each cuisine. If a dish tastes dull, add something from the same row.</p>
+  <div id="pairs" class="grid"></div>
+
+  <h2>Fifteen simple methods add the most flavor</h2>
+  <p class="hint">None of these needs special equipment or more than a few minutes of work. Each one gives a result you can taste the first time.</p>
+  <div id="tech" class="tech"></div>
+
+  <footer>
+    <p>I made this page as my own kitchen reference. The dishes and pairings are the standard ones in each cuisine, written from my notes. The data is in one plain file, <a href="cook-data.js">cook-data.js</a>. Nothing you pick leaves your browser.</p>
+  </footer>
+</main>
+
+<script src="cook-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "what-to-cook-v1";
+  var ORDER = ["cn", "it", "in"];
+  var byId = {};
+  COOK.ingredients.forEach(function (i) { byId[i.id] = i; });
+  COOK.pantry.forEach(function (p) { byId[p.id] = p; });
+  var techById = {};
+  COOK.techniques.forEach(function (t) { techById[t.id] = t; });
+
+  function defaults() {
+    var s = { garlic: 1, onion: 1 };
+    COOK.pantry.forEach(function (p) { if (p.basic) s[p.id] = 1; });
+    return s;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var o = JSON.parse(raw), s = {};
+        (o.sel || []).forEach(function (id) { if (byId[id]) s[id] = 1; });
+        return { sel: s, cuisine: COOK.cuisines[o.cuisine] ? o.cuisine : "all" };
+      }
+    } catch (e) { /* storage blocked or bad data: use defaults */ }
+    return { sel: defaults(), cuisine: "all" };
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ sel: Object.keys(state.sel), cuisine: state.cuisine })); }
+    catch (e) { /* storage blocked: the page still works for this visit */ }
+  }
+  var state = load();
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function names(ids, joiner) {
+    return ids.map(function (id) { return byId[id].name.toLowerCase(); }).join(joiner || ", ");
+  }
+  function isFood(id) { var g = byId[id].group; return g === "protein" || g === "veg"; }
+
+  /* Pure matcher. The first "need" entry is the main ingredient: without it the dish does not show. */
+  function evalDish(d, sel) {
+    var missing = [], used = [];
+    d.need.forEach(function (alts) {
+      var have = alts.filter(function (id) { return sel[id]; });
+      if (have.length) used = used.concat(have); else missing.push(alts);
+    });
+    if (missing.indexOf(d.need[0]) > -1 || missing.length > 2) return null;
+    var extras = (d.good || []).filter(function (id) { return sel[id]; });
+    return { dish: d, missing: missing, used: used, extras: extras };
+  }
+  window.evalDish = evalDish; /* exposed for the test script */
+
+  function chip(id, label, pressed, onClick) {
+    var b = el("button", "chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.addEventListener("click", function () { onClick(b); });
+    return b;
+  }
+  function toggle(id, b) {
+    if (state.sel[id]) delete state.sel[id]; else state.sel[id] = 1;
+    b.setAttribute("aria-pressed", state.sel[id] ? "true" : "false");
+    save(); render();
+  }
+  function chipRow(label, items) {
+    var row = el("div", "row");
+    row.appendChild(el("span", "row-label", label));
+    items.forEach(function (i) {
+      row.appendChild(chip(i.id, i.name, state.sel[i.id], function (b) { toggle(i.id, b); }));
+    });
+    return row;
+  }
+
+  function buildControls() {
+    var pick = document.getElementById("pickers"); pick.textContent = "";
+    COOK.groups.forEach(function (g) {
+      pick.appendChild(chipRow(g.name, COOK.ingredients.filter(function (i) { return i.group === g.id; })));
+    });
+    var pan = document.getElementById("pantry"); pan.textContent = "";
+    ORDER.forEach(function (c) {
+      pan.appendChild(chipRow(COOK.cuisines[c], COOK.pantry.filter(function (p) { return p.set === c; })));
+    });
+    var cu = document.getElementById("cuisines"); cu.textContent = "";
+    [["all", "All"]].concat(ORDER.map(function (c) { return [c, COOK.cuisines[c]]; })).forEach(function (pair) {
+      var b = chip(pair[0], pair[1], state.cuisine === pair[0], function () {
+        state.cuisine = pair[0]; save(); buildControls(); render();
+      });
+      b.style.marginRight = "8px";
+      cu.appendChild(b);
+    });
+  }
+
+  function stepsBlock(method, steps) {
+    var det = el("details");
+    det.appendChild(el("summary", null, "Steps: " + method.name.toLowerCase()));
+    var ol = el("ol");
+    steps.forEach(function (s) { ol.appendChild(el("li", null, s)); });
+    det.appendChild(ol);
+    if (method.techniques && method.techniques.length) {
+      var p = el("p", "tlinks", "Methods that matter here: ");
+      method.techniques.forEach(function (tid, n) {
+        var a = el("a", null, techById[tid].name.toLowerCase());
+        a.href = "#t-" + tid;
+        if (n) p.appendChild(document.createTextNode("; "));
+        p.appendChild(a);
+      });
+      det.appendChild(p);
+    }
+    return det;
+  }
+
+  function dishCard(r) {
+    var d = r.dish, m = COOK.methods[d.method];
+    var a = el("article", "dish");
+    a.appendChild(el("h3", null, d.name));
+    a.appendChild(el("p", "meta", COOK.cuisines[d.cuisine] + " · " + d.time + (d.carbs ? " · pasta" : "")));
+    if (r.missing.length) {
+      a.appendChild(el("span", "missing", "You need: " + r.missing.map(function (alts) { return names(alts, " or "); }).join("; ")));
+    }
+    a.appendChild(el("p", null, d.how));
+    var u = el("p", "line"); u.appendChild(el("b", null, "Uses: ")); u.appendChild(document.createTextNode(names(r.used)));
+    a.appendChild(u);
+    if (r.extras.length) {
+      var x = el("p", "line"); x.appendChild(el("b", null, "Also add: ")); x.appendChild(document.createTextNode(names(r.extras)));
+      a.appendChild(x);
+    }
+    a.appendChild(stepsBlock(m, d.steps || m.steps));
+    return a;
+  }
+
+  function fill(id, nodes, emptyText) {
+    var box = document.getElementById(id); box.textContent = "";
+    if (!nodes.length) { box.appendChild(el("p", "empty", emptyText)); return; }
+    nodes.forEach(function (n) { box.appendChild(n); });
+  }
+
+  function render() {
+    var sel = state.sel, cu = state.cuisine;
+    var picked = Object.keys(sel).filter(isFood);
+    var results = COOK.dishes
+      .filter(function (d) { return cu === "all" || d.cuisine === cu; })
+      .map(function (d) { return evalDish(d, sel); })
+      .filter(Boolean);
+    function rank(a, b) {
+      return (b.used.length + b.extras.length) - (a.used.length + a.extras.length) ||
+             ORDER.indexOf(a.dish.cuisine) - ORDER.indexOf(b.dish.cuisine);
+    }
+    var ready = results.filter(function (r) { return !r.missing.length; }).sort(rank);
+    var near = results.filter(function (r) { return r.missing.length; })
+      .sort(function (a, b) { return a.missing.length - b.missing.length || rank(a, b); });
+
+    document.getElementById("ready-h").textContent = "Dishes you can make now (" + ready.length + ")";
+    document.getElementById("near-h").textContent = "Dishes that are one or two items away (" + near.length + ")";
+    var none = picked.length ? "No full match. Look at the next two sections." : "Pick a protein or a vegetable to start.";
+    fill("ready", ready.map(dishCard), none);
+    fill("near", near.map(dishCard), picked.length ? "No dish is this close." : "Pick a protein or a vegetable to start.");
+
+    /* templates */
+    var improv = [];
+    Object.keys(COOK.methods).forEach(function (mid) {
+      var m = COOK.methods[mid];
+      if (cu !== "all" && m.cuisine !== cu) return;
+      var fits = picked.filter(function (id) {
+        return byId[id].tags.some(function (t) { return m.fits.indexOf(t) > -1; });
+      });
+      if (!fits.length) return;
+      var a = el("article", "dish");
+      a.appendChild(el("h3", null, m.name));
+      a.appendChild(el("p", "meta", COOK.cuisines[m.cuisine] + " · " + m.time));
+      var u = el("p", "line"); u.appendChild(el("b", null, "Works with your: ")); u.appendChild(document.createTextNode(names(fits)));
+      a.appendChild(u);
+      var det = stepsBlock(m, m.steps); det.open = false;
+      a.appendChild(det);
+      improv.push({ node: a, n: fits.length, c: ORDER.indexOf(m.cuisine) });
+    });
+    improv.sort(function (a, b) { return b.n - a.n || a.c - b.c; });
+    fill("improv", improv.map(function (i) { return i.node; }), "Pick a protein or a vegetable to see the templates that fit it.");
+
+    /* pairings */
+    var pairs = picked.filter(function (id) { return COOK.pairings[id]; }).map(function (id) {
+      var a = el("article", "pair");
+      a.appendChild(el("h3", null, byId[id].name));
+      var dl = el("dl");
+      ORDER.forEach(function (c) {
+        if (cu !== "all" && cu !== c) return;
+        dl.appendChild(el("dt", null, COOK.cuisines[c]));
+        dl.appendChild(el("dd", null, COOK.pairings[id][c]));
+      });
+      a.appendChild(dl);
+      return a;
+    });
+    fill("pairs", pairs, "Pick a protein or a vegetable to see its partners.");
+  }
+
+  function buildTech() {
+    var box = document.getElementById("tech");
+    COOK.techniques.forEach(function (t) {
+      var a = el("article"); a.id = "t-" + t.id;
+      a.appendChild(el("h3", null, t.name));
+      a.appendChild(el("p", "gain", "Result: " + t.gain.charAt(0).toLowerCase() + t.gain.slice(1) + "."));
+      var how = el("p"); how.appendChild(el("b", null, "How: ")); how.appendChild(document.createTextNode(t.how)); a.appendChild(how);
+      var why = el("p"); why.appendChild(el("b", null, "Why it works: ")); why.appendChild(document.createTextNode(t.why)); a.appendChild(why);
+      if (t.source) {
+        var s = el("p", "src", "More: ");
+        var link = el("a", null, t.source.label); link.href = t.source.url; link.rel = "noopener";
+        s.appendChild(link); a.appendChild(s);
+      }
+      box.appendChild(a);
+    });
+  }
+
+  document.getElementById("reset").addEventListener("click", function () {
+    Object.keys(state.sel).forEach(function (id) { if (byId[id].group) delete state.sel[id]; });
+    save(); buildControls(); render();
+  });
+  document.getElementById("stamp").textContent =
+    COOK.dishes.length + " dishes, " + Object.keys(COOK.methods).length + " templates, " +
+    COOK.techniques.length + " methods. Updated " + COOK.updated + ".";
+
+  buildControls(); buildTech(); render();
+})();
+</script>
+<!-- Cloudflare Web Analytics -->
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "71cc31855dc14eaa9eea7f38ce06a434"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</body>
+</html>

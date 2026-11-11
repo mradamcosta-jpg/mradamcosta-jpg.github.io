@@ -65,6 +65,7 @@ SECTIONS = [
             ("/tools/where-to-go.html", "Where to go when"),
             ("/tools/exhale.html", "Exhale breathing timer"),
             ("/tools/safe-cookware.html", "Safe cookware finder"),
+            ("/tools/what-to-cook.html", "What can I cook with this?"),
         ],
     },
 ]
