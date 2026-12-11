@@ -294,23 +294,36 @@ const stepName = s => s.ingredientId ? (findIng(s.ingredientId) || {}).name || '
 
 /* ---------- Sample data (first open only) ---------- */
 
-function sampleData() {
+// Photos for the sample live in line-guide-sample/ next to this page.
+async function samplePhoto(file) {
+  try {
+    const res = await fetch('line-guide-sample/' + file);
+    if (!res.ok) return null;
+    return await storePhoto(await res.blob());
+  } catch (e) { return null; }
+}
+async function sampleData() {
   const dough = { id: uid(), name: 'House dough', price: 1.10, amount: 1, unit: 'kg' };
   const sauce = { id: uid(), name: 'Tomato sauce', price: 9.50, amount: 105, unit: 'oz' };
-  const mozz = { id: uid(), name: 'Mozzarella, shredded', price: 27.00, amount: 6, unit: 'lb' };
+  const mozz = { id: uid(), name: 'Mozzarella, fresh', price: 32.00, amount: 5, unit: 'lb' };
   const pep = { id: uid(), name: 'Pepperoni', price: 25.00, amount: 5, unit: 'lb' };
-  const step = (ing, grams, note) => ({ id: uid(), photo: null, ingredientId: ing ? ing.id : null, grams, note });
+  const oreg = { id: uid(), name: 'Dried oregano', price: 12.00, amount: 1, unit: 'lb' };
+  const files = ['finished.jpg', 'step1-pan.jpg', 'step2-dough.jpg', 'step3-sauce.jpg', 'step4-mozzarella.jpg', 'step5-pepperoni.jpg', 'step6-oregano.jpg'];
+  const [done, p1, p2, p3, p4, p5, p6] = await Promise.all(files.map(samplePhoto));
+  const step = (photo, ing, grams, note) => ({ id: uid(), photo, ingredientId: ing ? ing.id : null, grams, note });
   return {
-    ingredients: [dough, sauce, mozz, pep],
+    ingredients: [dough, sauce, mozz, pep, oreg],
     dishes: [{
-      id: uid(), name: 'Pepperoni, large (sample)', menuPrice: 24, photo: null,
+      id: uid(), name: 'Pepperoni, large (sample)', menuPrice: 24, photo: done,
       steps: [
-        step(dough, 454, 'Stretch to 16 inches.'),
-        step(sauce, 170, 'Spread to 1 inch from the edge.'),
-        step(mozz, 170, 'Spread evenly out to the sauce line.'),
-        step(pep, 57, 'About 30 slices, spaced evenly.'),
-        step(null, null, 'Bake at 550°F for 8 to 10 minutes, until the cheese browns in spots.'),
-        step(null, null, 'Cut into 8 slices.'),
+        step(p1, null, null, 'Dust the pan with flour.'),
+        step(p2, dough, 454, 'Stretch to fill the pan.'),
+        step(p3, sauce, 170, 'Spread to 1 inch from the edge.'),
+        step(p4, mozz, 170, 'Tear into pieces and spread evenly.'),
+        step(p5, pep, 57, 'About 16 slices, spaced evenly.'),
+        step(p6, oreg, 1, 'Sprinkle over the top.'),
+        step(null, null, null, 'Bake at 550°F for 8 to 10 minutes, until the cheese browns in spots.'),
+        step(null, null, null, 'Cut into 8 slices.'),
       ],
     }],
   };
@@ -892,7 +905,7 @@ async function importBackup(file) {
     app.innerHTML = '<h1>Line guide</h1><p>This browser can’t save recipes. If this is a private browsing window, open the page in a normal window.</p>';
     return;
   }
-  if (!data) { data = sampleData(); await saveNow(); }
+  if (!data) { data = await sampleData(); await saveNow(); }
   render();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('line-guide-sw.js', { scope: './line-guide' }).catch(() => {});
