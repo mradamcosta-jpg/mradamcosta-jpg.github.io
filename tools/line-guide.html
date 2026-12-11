@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Line guide">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>Line guide</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --ink:#111; --grey:#666; --rule:#d4d4d4; --paper:#fff; --wash:#f2f2f2; }
+  * { box-sizing:border-box; }
+  html { font-size:20px; -webkit-text-size-adjust:100%; }
+  @media (min-width:1000px) { html { font-size:22px; } }
+  body {
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+    line-height:1.4; font-variant-numeric:lining-nums tabular-nums;
+    -webkit-tap-highlight-color:transparent;
+  }
+  main { max-width:1100px; margin:0 auto; padding:1.25rem 1.25rem 3rem; padding-top:max(1.25rem, env(safe-area-inset-top)); }
+  h1 { font-size:1.6rem; line-height:1.2; margin:0 0 .3rem; }
+  h2 { font-size:1.1rem; margin:2.25rem 0 .4rem; }
+  p { margin:0 0 .8rem; max-width:36em; }
+  a { color:inherit; text-decoration-thickness:1px; text-underline-offset:.18em; }
+  .note { color:var(--grey); }
+  .label { font-variant-caps:all-small-caps; letter-spacing:.08em; color:var(--grey); }
+  :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+
+  button, .button {
+    font:inherit; font-size:1rem; color:var(--ink); background:var(--paper);
+    border:1.5px solid var(--ink); border-radius:3px; padding:.5rem 1.1rem; min-height:52px;
+    cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none;
+  }
+  .solid { background:var(--ink); color:var(--paper); }
+  button:disabled { opacity:.25; cursor:default; }
+  button.quiet { border:0; background:none; min-height:44px; padding:.4rem .6rem; text-decoration:underline; text-underline-offset:.18em; color:var(--ink); }
+  .buttons { display:flex; flex-wrap:wrap; gap:.75rem; margin:0 0 .8rem; }
+
+  label { display:block; font-size:.85rem; color:var(--grey); }
+  input, select, textarea {
+    display:block; width:100%; margin-top:.25rem; font:inherit; font-size:1.15rem; color:var(--ink);
+    background:var(--paper); border:1.5px solid #999; border-radius:3px; padding:.4rem .6rem; min-height:52px;
+  }
+  textarea { min-height:0; line-height:1.35; resize:vertical; }
+  input[aria-invalid="true"] { border:3px solid var(--ink); }
+
+  .bar { display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:52px; margin-bottom:.75rem; }
+  .bar a { padding:.5rem 0; }
+
+  .pic { aspect-ratio:4/3; width:100%; background:var(--wash); color:var(--grey); display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:2px; font-size:.9rem; }
+  .pic img { width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* Menu */
+  .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:1.5rem 1rem; margin-top:1.5rem; }
+  .tile { display:block; color:inherit; text-decoration:none; }
+  .tile-name { display:block; margin-top:.4rem; font-size:1.1rem; line-height:1.25; }
+  .foot { margin-top:4rem; padding-top:1rem; border-top:1px solid var(--rule); }
+
+  /* Dish */
+  .split { display:grid; gap:1.5rem; margin-top:1rem; }
+  @media (min-width:800px) { .split { grid-template-columns:1fr 1fr; align-items:start; } }
+  .list { list-style:none; padding:0; margin:0 0 1.5rem; border-top:1px solid var(--rule); }
+  .list a { display:grid; grid-template-columns:1.75rem 1fr auto; gap:.75rem; align-items:baseline; padding:.65rem 0; border-bottom:1px solid var(--rule); color:inherit; text-decoration:none; }
+  .list .n { color:var(--grey); }
+  .list .sub { display:block; color:var(--grey); font-size:.85rem; }
+  .list .g { font-weight:bold; text-align:right; white-space:nowrap; }
+
+  /* Step */
+  .step { display:grid; gap:1.25rem; touch-action:pan-y; }
+  .step .pic { max-height:58vh; }
+  @media (orientation:landscape) and (min-width:800px) {
+    .step { grid-template-columns:3fr 2fr; align-items:center; }
+    .step .pic { max-height:70vh; }
+  }
+  .amount { font-size:3.6rem; line-height:1; font-weight:bold; margin:0 0 .3rem; }
+  .ingredient { font-size:1.8rem; line-height:1.2; margin:0 0 .8rem; }
+  .step-note { font-size:1.2rem; }
+  .pager { display:flex; gap:1rem; margin-top:1.5rem; }
+  .pager > * { flex:1; min-height:68px; font-size:1.15rem; }
+
+  /* Edit */
+  .costs { border-collapse:collapse; width:100%; margin:1.25rem 0 1.5rem; }
+  .costs th, .costs td { text-align:left; padding:.6rem .75rem .6rem 0; border-bottom:1px solid var(--rule); vertical-align:baseline; }
+  .costs th { font-weight:normal; color:var(--grey); font-size:.85rem; }
+  .costs .num { text-align:right; padding-right:0; white-space:nowrap; }
+  .fields { display:grid; gap:1rem; margin-top:1rem; }
+  @media (min-width:700px) { .fields { grid-template-columns:2fr 1fr; } }
+  .photo-row { display:grid; grid-template-columns:minmax(150px, 280px) auto; gap:1rem; align-items:center; justify-items:start; }
+  .steps-edit { list-style:none; padding:0; margin:0; }
+  .step-edit { border-top:1px solid var(--rule); padding:1rem 0; }
+  .step-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; }
+  .step-body { display:grid; grid-template-columns:minmax(140px, 220px) 1fr; gap:1rem; margin-top:.4rem; }
+  .step-fields { display:grid; grid-template-columns:2fr 1fr; gap:.75rem; align-content:start; }
+  .step-fields .wide { grid-column:1 / -1; }
+  .step-fields .note { margin:0; }
+  .pic-button { padding:0; border:0; min-height:0; background:none; width:100%; display:block; }
+  .total { font-size:1.1rem; border-top:1px solid var(--rule); padding-top:1rem; margin-top:1rem; }
+  .price-row { display:grid; grid-template-columns:2fr 1fr 1fr 1.3fr; gap:.75rem; align-items:end; border-top:1px solid var(--rule); padding:1rem 0; }
+  .price-foot { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+  .price-foot .note { margin:0; }
+  @media (max-width:640px) {
+    .step-body, .photo-row { grid-template-columns:1fr; }
+    .price-row { grid-template-columns:1fr 1fr; }
+    .price-row .pname { grid-column:1 / -1; }
+  }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main id="app"><p class="note">Loading…</p></main>
+<input type="file" id="photo-picker" accept="image/*" hidden>
+<input type="file" id="backup-picker" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+
+/* ---------- Basics ---------- */
+
+const UNITS = { g: 1, kg: 1000, oz: 28.349523125, lb: 453.59237 };
+const UNIT_NAMES = { g: 'grams', kg: 'kilograms', oz: 'ounces', lb: 'pounds' };
+const app = document.getElementById('app');
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const money4 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const gramsFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gramsText = g => gramsFmt.format(g) + ' g';
+const byName = (a, b) => (a.name || '').localeCompare(b.name || '', 'en', { sensitivity: 'base' });
+
+let data = null;
+
+/* ---------- Storage (IndexedDB, on this device only) ---------- */
+
+let dbPromise = null;
+function db() {
+  if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open('line-guide', 1);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore('kv');
+      req.result.createObjectStore('photos');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+async function idb(store, mode, fn) {
+  const d = await db();
+  return new Promise((resolve, reject) => {
+    const t = d.transaction(store, mode);
+    const r = fn(t.objectStore(store));
+    t.oncomplete = () => resolve(r ? r.result : undefined);
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error);
+  });
+}
+
+let saveTimer = null;
+let persistAsked = false;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 300);
+}
+async function saveNow() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    await idb('kv', 'readwrite', s => s.put(data, 'data'));
+    if (!persistAsked && navigator.storage && navigator.storage.persist) {
+      persistAsked = true;
+      navigator.storage.persist().catch(() => {});
+    }
+  } catch (e) {
+    alert('Your changes couldn’t be saved on this tablet. It may be out of space.');
+  }
+}
+
+const photoURLs = new Map();
+async function photoURL(id) {
+  if (!id) return null;
+  if (photoURLs.has(id)) return photoURLs.get(id);
+  const rec = await idb('photos', 'readonly', s => s.get(id));
+  if (!rec) return null;
+  const url = URL.createObjectURL(new Blob([rec.buf], { type: rec.type }));
+  photoURLs.set(id, url);
+  return url;
+}
+async function storePhoto(blob) {
+  const id = uid();
+  const buf = await blob.arrayBuffer();
+  await idb('photos', 'readwrite', s => s.put({ type: blob.type || 'image/jpeg', buf }, id));
+  return id;
+}
+function usedPhotoIds() {
+  const ids = new Set();
+  for (const d of data.dishes) {
+    if (d.photo) ids.add(d.photo);
+    for (const s of d.steps) if (s.photo) ids.add(s.photo);
+  }
+  return ids;
+}
+async function removeUnusedPhotos() {
+  const used = usedPhotoIds();
+  const keys = await idb('photos', 'readonly', s => s.getAllKeys());
+  const unused = keys.filter(k => !used.has(k));
+  if (!unused.length) return;
+  await idb('photos', 'readwrite', s => { unused.forEach(k => s.delete(k)); });
+  unused.forEach(k => { if (photoURLs.has(k)) { URL.revokeObjectURL(photoURLs.get(k)); photoURLs.delete(k); } });
+}
+
+/* ---------- Photos: pick, shrink, save ---------- */
+
+const photoPicker = document.getElementById('photo-picker');
+let photoResolve = null;
+function pickPhoto() {
+  return new Promise(resolve => {
+    photoResolve = resolve;
+    photoPicker.value = '';
+    photoPicker.click();
+  });
+}
+photoPicker.addEventListener('change', () => {
+  const file = photoPicker.files[0];
+  const resolve = photoResolve;
+  photoResolve = null;
+  if (file && resolve) resolve(file);
+});
+function loadImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('That file isn’t a photo this page can read.')); };
+    img.src = url;
+  });
+}
+async function shrinkPhoto(file) {
+  const img = await loadImage(file);
+  const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * scale);
+  canvas.height = Math.round(img.naturalHeight * scale);
+  canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.82));
+  if (!blob) throw new Error('That photo couldn’t be read.');
+  return blob;
+}
+
+/* ---------- Numbers and costs ---------- */
+
+function readNumber(input) {
+  const raw = input.value.trim().replace(/[$,\s]/g, '');
+  if (raw === '') return { value: null, bad: false };
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < 0) return { value: null, bad: true };
+  return { value: n, bad: false };
+}
+const findIng = id => data.ingredients.find(i => i.id === id);
+const findDish = id => data.dishes.find(d => d.id === id);
+function costPerGram(i) {
+  if (!i || i.price == null || !(i.amount > 0) || !UNITS[i.unit]) return null;
+  return i.price / (i.amount * UNITS[i.unit]);
+}
+// Returns { cost, missing } where missing is an ingredient name with no price.
+function stepCost(s) {
+  if (!s.ingredientId) return { cost: 0 };
+  const i = findIng(s.ingredientId);
+  const pg = costPerGram(i);
+  if (pg == null) return { cost: null, missing: i ? i.name : '' };
+  if (s.grams == null) return { cost: null, noGrams: true };
+  return { cost: s.grams * pg };
+}
+function dishCost(d) {
+  let total = 0;
+  const missing = new Set();
+  let noGrams = false;
+  for (const s of d.steps) {
+    const c = stepCost(s);
+    if (c.cost == null) { if (c.missing) missing.add(c.missing); if (c.noGrams) noGrams = true; }
+    else total += c.cost;
+  }
+  return { total, missing: [...missing], complete: !missing.size && !noGrams };
+}
+const moneyText = n => (n > 0 && n < 0.005) ? 'less than $0.01' : money.format(n);
+const coverPhoto = d => d.photo || ([...d.steps].reverse().find(s => s.photo) || {}).photo || null;
+const stepName = s => s.ingredientId ? (findIng(s.ingredientId) || {}).name || '' : (s.note || '');
+
+/* ---------- Sample data (first open only) ---------- */
+
+function sampleData() {
+  const dough = { id: uid(), name: 'House dough', price: 1.10, amount: 1, unit: 'kg' };
+  const sauce = { id: uid(), name: 'Tomato sauce', price: 9.50, amount: 105, unit: 'oz' };
+  const mozz = { id: uid(), name: 'Mozzarella, shredded', price: 27.00, amount: 6, unit: 'lb' };
+  const pep = { id: uid(), name: 'Pepperoni', price: 25.00, amount: 5, unit: 'lb' };
+  const step = (ing, grams, note) => ({ id: uid(), photo: null, ingredientId: ing ? ing.id : null, grams, note });
+  return {
+    ingredients: [dough, sauce, mozz, pep],
+    dishes: [{
+      id: uid(), name: 'Pepperoni, large (sample)', menuPrice: 24, photo: null,
+      steps: [
+        step(dough, 454, 'Stretch to 16 inches.'),
+        step(sauce, 170, 'Spread to 1 inch from the edge.'),
+        step(mozz, 170, 'Spread evenly out to the sauce line.'),
+        step(pep, 57, 'About 30 slices, spaced evenly.'),
+        step(null, null, 'Bake at 550°F for 8 to 10 minutes, until the cheese browns in spots.'),
+        step(null, null, 'Cut into 8 slices.'),
+      ],
+    }],
+  };
+}
+
+/* ---------- Small view pieces ---------- */
+
+function pic(id, alt, empty) {
+  return `<div class="pic"${id ? ` data-photo="${esc(id)}"` : ''} data-alt="${esc(alt)}"><span>${esc(empty || 'No photo yet')}</span></div>`;
+}
+async function fillPhotos() {
+  await Promise.all([...app.querySelectorAll('[data-photo]')].map(async el => {
+    const url = await photoURL(el.dataset.photo);
+    if (url && el.isConnected) el.innerHTML = `<img src="${url}" alt="${esc(el.dataset.alt)}">`;
+  }));
+}
+
+/* ---------- Line views ---------- */
+
+function viewMenu() {
+  const dishes = [...data.dishes].sort(byName);
+  return `
+    <h1>Line guide</h1>
+    <p class="note">Tap a dish to see how to make it.</p>
+    ${dishes.length ? `<div class="tiles">${dishes.map(d => `
+      <a class="tile" href="#/dish/${d.id}">${pic(coverPhoto(d), d.name)}<span class="tile-name">${esc(d.name || 'Untitled dish')}</span></a>`).join('')}
+    </div>` : `<p>No dishes yet. Tap “Edit recipes” to add one.</p>`}
+    <p class="foot"><a href="#/edit">Edit recipes</a></p>`;
+}
+
+function viewDish(d) {
+  return `
+    <nav class="bar"><a href="#/">← Menu</a></nav>
+    <h1>${esc(d.name || 'Untitled dish')}</h1>
+    <div class="split">
+      ${pic(coverPhoto(d), d.name)}
+      <div>
+        ${d.steps.length ? `
+          <ol class="list">${d.steps.map((s, i) => `
+            <li><a href="#/dish/${d.id}/step/${i + 1}">
+              <span class="n">${i + 1}</span>
+              <span>${esc(stepName(s))}${s.ingredientId && s.note ? `<span class="sub">${esc(s.note)}</span>` : ''}</span>
+              <span class="g">${s.ingredientId && s.grams != null ? gramsText(s.grams) : ''}</span>
+            </a></li>`).join('')}
+          </ol>
+          <p><a class="button solid" href="#/dish/${d.id}/step/1">Show step by step</a></p>`
+        : `<p class="note">This dish has no steps yet.</p>`}
+      </div>
+    </div>`;
+}
+
+function viewStep(d, n) {
+  const s = d.steps[n - 1];
+  const total = d.steps.length;
+  const ingName = s.ingredientId ? (findIng(s.ingredientId) || {}).name || '' : '';
+  return `
+    <nav class="bar"><a href="#/dish/${d.id}">← ${esc(d.name || 'Untitled dish')}</a><span class="label">Step ${n} of ${total}</span></nav>
+    <div class="step">
+      ${pic(s.photo, `${d.name}, step ${n}`)}
+      <div>
+        ${s.ingredientId ? `
+          ${s.grams != null ? `<p class="amount">${gramsText(s.grams)}</p>` : ''}
+          <p class="ingredient">${esc(ingName)}</p>
+          ${s.note ? `<p class="step-note">${esc(s.note)}</p>` : ''}`
+        : `<p class="ingredient">${esc(s.note)}</p>`}
+      </div>
+    </div>
+    <div class="pager">
+      ${n > 1 ? `<a class="button" href="#/dish/${d.id}/step/${n - 1}">Previous</a>` : `<button disabled>Previous</button>`}
+      <a class="button solid" href="${n < total ? `#/dish/${d.id}/step/${n + 1}` : `#/dish/${d.id}`}">${n < total ? 'Next' : 'Done'}</a>
+    </div>`;
+}
+
+/* ---------- Edit views ---------- */
+
+function viewEditHome() {
+  const dishes = [...data.dishes].sort(byName);
+  return `
+    <nav class="bar"><a href="#/">← Menu</a></nav>
+    <h1>Edit recipes</h1>
+    <p class="note">Tap a dish to change it. Changes save on this tablet as you type.</p>
+    ${dishes.length ? `
+      <table class="costs">
+        <thead><tr><th>Dish</th><th class="num">Food cost</th><th class="num">Share of menu price</th></tr></thead>
+        <tbody>${dishes.map(d => {
+          const c = dishCost(d);
+          return `<tr>
+            <td><a href="#/edit/dish/${d.id}">${esc(d.name || 'Untitled dish')}</a></td>
+            <td class="num">${c.complete ? moneyText(c.total) : '<span class="note">Missing prices or grams</span>'}</td>
+            <td class="num">${c.complete && d.menuPrice > 0 ? Math.round(c.total / d.menuPrice * 100) + '%' : ''}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>` : `<p>No dishes yet.</p>`}
+    <div class="buttons">
+      <button class="solid" data-act="add-dish">Add a dish</button>
+      <a class="button" href="#/edit/prices">Ingredient prices</a>
+    </div>
+    <h2>Backup</h2>
+    <p>Your recipes and photos are saved only on this tablet. Save a backup now and then, and keep the file somewhere safe, like your email.</p>
+    <div class="buttons">
+      <button data-act="export">Save backup</button>
+      <button data-act="import">Load backup</button>
+    </div>`;
+}
+
+function stepCostText(s) {
+  if (!s.ingredientId) return '';
+  const c = stepCost(s);
+  if (c.missing != null) return `No price for ${esc(c.missing)} yet. <a href="#/edit/prices">Add it</a>.`;
+  if (c.noGrams) return 'Add the grams to see the cost.';
+  return `Cost: ${moneyText(c.cost)}`;
+}
+function totalText(d) {
+  const c = dishCost(d);
+  if (!d.steps.length) return 'Add steps to see the food cost.';
+  let t = `Food cost for this dish: <strong>${moneyText(c.total)}</strong>`;
+  if (!c.complete) t = `Food cost so far: <strong>${moneyText(c.total)}</strong>`;
+  if (c.complete && d.menuPrice > 0) t += `, which is <strong>${Math.round(c.total / d.menuPrice * 100)}%</strong> of the ${money.format(d.menuPrice)} menu price.`;
+  else t += '.';
+  if (c.missing.length) t += ` Missing prices for ${c.missing.map(esc).join(', ')}.`;
+  if (!d.menuPrice) t += ' Add the menu price to see the food cost as a percentage.';
+  return t;
+}
+
+function stepEditor(s, i, count) {
+  const n = i + 1;
+  const ingName = s.ingredientId ? (findIng(s.ingredientId) || {}).name || '' : '';
+  return `
+    <li class="step-edit" data-step="${s.id}">
+      <div class="step-head">
+        <span class="label">Step ${n}</span>
+        <span>
+          <button class="quiet" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Move step ${n} up">Move up</button>
+          <button class="quiet" data-act="down" ${i === count - 1 ? 'disabled' : ''} aria-label="Move step ${n} down">Move down</button>
+          <button class="quiet" data-act="remove-step" aria-label="Remove step ${n}">Remove</button>
+        </span>
+      </div>
+      <div class="step-body">
+        <button class="pic-button" data-act="photo" aria-label="Take or choose a photo for step ${n}">${pic(s.photo, `Step ${n}`, 'Tap to add a photo')}</button>
+        <div class="step-fields">
+          <label>Ingredient<input list="ing-list" data-sf="ingredient" value="${esc(ingName)}" autocomplete="off" placeholder="Blank for steps like “Bake”"></label>
+          <label>Grams<input data-sf="grams" inputmode="decimal" value="${s.grams ?? ''}"></label>
+          <label class="wide">Note (optional)<textarea data-sf="note" rows="2" placeholder="For example: spread to 1 inch from the edge">${esc(s.note)}</textarea></label>
+          <p class="note wide" data-out="step-cost">${stepCostText(s)}</p>
+        </div>
+      </div>
+    </li>`;
+}
+
+function viewEditDish(d) {
+  return `
+    <nav class="bar"><a href="#/edit">← Edit recipes</a><a href="#/dish/${d.id}">See it as the cooks will</a></nav>
+    <h1 data-out="title">${esc(d.name || 'Untitled dish')}</h1>
+    <div class="fields">
+      <label>Dish name<input data-f="name" value="${esc(d.name)}" autocomplete="off"></label>
+      <label>Menu price ($)<input data-f="menuPrice" inputmode="decimal" value="${d.menuPrice ?? ''}"></label>
+    </div>
+
+    <h2>Photo of the finished dish</h2>
+    <div class="photo-row">
+      ${pic(d.photo, d.name)}
+      <button data-act="photo" data-target="dish">${d.photo ? 'Change photo' : 'Add photo'}</button>
+    </div>
+
+    <h2>Steps</h2>
+    <p class="note">Make one step for each thing that goes on, in order. Give each step a photo, the ingredient and its weight in grams.</p>
+    <ol class="steps-edit">${d.steps.map((s, i) => stepEditor(s, i, d.steps.length)).join('')}</ol>
+    <div class="buttons"><button data-act="add-step">Add a step</button></div>
+    <p class="total" data-out="total">${totalText(d)}</p>
+
+    <h2>Copy or delete</h2>
+    <p class="note">A copy is handy for another size of the same dish. Change its name and grams afterward.</p>
+    <div class="buttons">
+      <button data-act="copy-dish">Make a copy</button>
+      <button data-act="delete-dish">Delete this dish</button>
+    </div>
+    <datalist id="ing-list">${[...data.ingredients].sort(byName).map(i => `<option value="${esc(i.name)}"></option>`).join('')}</datalist>`;
+}
+
+function perGramText(i, bad) {
+  if (bad) return 'Type numbers only, like 27.50.';
+  const pg = costPerGram(i);
+  return pg == null ? 'Add what you pay and how much you get.' : `${money4.format(pg)} per gram`;
+}
+function priceRow(i) {
+  return `
+    <div class="price-row" data-ing="${i.id}">
+      <label class="pname">Ingredient<input data-if="name" value="${esc(i.name)}" autocomplete="off"></label>
+      <label>You pay ($)<input data-if="price" inputmode="decimal" value="${i.price ?? ''}"></label>
+      <label>For this much<input data-if="amount" inputmode="decimal" value="${i.amount ?? ''}"></label>
+      <label>Unit<select data-if="unit">${Object.keys(UNITS).map(u => `<option value="${u}"${u === i.unit ? ' selected' : ''}>${UNIT_NAMES[u]}</option>`).join('')}</select></label>
+      <div class="price-foot">
+        <p class="note" data-out="per-gram">${perGramText(i)}</p>
+        <button class="quiet" data-act="remove-ing">Remove</button>
+      </div>
+    </div>`;
+}
+function viewPrices() {
+  return `
+    <nav class="bar"><a href="#/edit">← Edit recipes</a></nav>
+    <h1>Ingredient prices</h1>
+    <p class="note">For each ingredient, type what you pay and how much you get. For example: $27 for 6 pounds. The guide works out the cost of each gram.</p>
+    <div>${[...data.ingredients].sort(byName).map(priceRow).join('')}</div>
+    <div class="buttons"><button data-act="add-ing">Add an ingredient</button></div>`;
+}
+
+/* ---------- Router ---------- */
+
+let focusAfterRender = null;
+function parts() { return location.hash.replace(/^#\/?/, '').split('/').filter(Boolean); }
+
+function render(keepScroll) {
+  const p = parts();
+  const y = window.scrollY;
+  let html;
+  let lineView = false;
+  if (!p.length) {
+    html = viewMenu();
+  } else if (p[0] === 'dish') {
+    const d = findDish(p[1]);
+    if (!d) return location.replace('#/');
+    lineView = true;
+    if (p[2] === 'step') {
+      const n = parseInt(p[3], 10);
+      if (!(n >= 1 && n <= d.steps.length)) return location.replace('#/dish/' + d.id);
+      html = viewStep(d, n);
+    } else {
+      html = viewDish(d);
+    }
+  } else if (p[0] === 'edit' && !p[1]) {
+    html = viewEditHome();
+  } else if (p[0] === 'edit' && p[1] === 'dish') {
+    const d = findDish(p[2]);
+    if (!d) return location.replace('#/edit');
+    html = viewEditDish(d);
+  } else if (p[0] === 'edit' && p[1] === 'prices') {
+    html = viewPrices();
+  } else {
+    return location.replace('#/');
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, keepScroll ? y : 0);
+  fillPhotos();
+  keepAwake(lineView);
+  if (focusAfterRender) {
+    const el = app.querySelector(focusAfterRender);
+    focusAfterRender = null;
+    if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); if (el.select) el.select(); }
+  }
+}
+window.addEventListener('hashchange', () => {
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  render();
+});
+
+/* ---------- Line view: swipe, arrow keys, keep screen on ---------- */
+
+function stepJump(delta) {
+  const p = parts();
+  if (p[0] !== 'dish' || p[2] !== 'step') return;
+  const d = findDish(p[1]);
+  const n = parseInt(p[3], 10) + delta;
+  if (d && n >= 1 && n <= d.steps.length) location.hash = `#/dish/${d.id}/step/${n}`;
+}
+let touchX = null, touchY = null;
+app.addEventListener('touchstart', e => {
+  if (!e.target.closest('.step')) { touchX = null; return; }
+  touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
+}, { passive: true });
+app.addEventListener('touchend', e => {
+  if (touchX == null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) stepJump(dx < 0 ? 1 : -1);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea')) return;
+  if (e.key === 'ArrowRight') stepJump(1);
+  if (e.key === 'ArrowLeft') stepJump(-1);
+});
+
+let wakeLock = null;
+let wantAwake = false;
+async function keepAwake(on) {
+  wantAwake = on;
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch (e) { /* Not supported or not allowed. The screen may dim, which is fine. */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') keepAwake(wantAwake);
+  else if (saveTimer) saveNow();
+});
+
+/* ---------- Typing in edit views ---------- */
+
+function currentDish() {
+  const p = parts();
+  return p[0] === 'edit' && p[1] === 'dish' ? findDish(p[2]) : null;
+}
+function refreshDishOutputs(d, stepEl) {
+  const total = app.querySelector('[data-out="total"]');
+  if (total) total.innerHTML = totalText(d);
+  const els = stepEl ? [stepEl] : [...app.querySelectorAll('[data-step]')];
+  for (const el of els) {
+    const s = d.steps.find(x => x.id === el.dataset.step);
+    const out = el.querySelector('[data-out="step-cost"]');
+    if (s && out) out.innerHTML = stepCostText(s);
+  }
+}
+
+app.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.f) {
+    const d = currentDish();
+    if (!d) return;
+    if (t.dataset.f === 'name') {
+      d.name = t.value;
+      app.querySelector('[data-out="title"]').textContent = d.name || 'Untitled dish';
+    } else {
+      const r = readNumber(t);
+      t.setAttribute('aria-invalid', r.bad);
+      d.menuPrice = r.value;
+      refreshDishOutputs(d);
+    }
+    save();
+  } else if (t.dataset.sf && t.dataset.sf !== 'ingredient') {
+    const d = currentDish();
+    const stepEl = t.closest('[data-step]');
+    const s = d && d.steps.find(x => x.id === stepEl.dataset.step);
+    if (!s) return;
+    if (t.dataset.sf === 'note') s.note = t.value;
+    if (t.dataset.sf === 'grams') {
+      const r = readNumber(t);
+      t.setAttribute('aria-invalid', r.bad);
+      s.grams = r.value;
+      refreshDishOutputs(d, stepEl);
+      if (r.bad) stepEl.querySelector('[data-out="step-cost"]').textContent = 'Type the grams as a number, like 170.';
+    }
+    save();
+  } else if (t.dataset.if) {
+    const row = t.closest('[data-ing]');
+    const i = findIng(row.dataset.ing);
+    if (!i) return;
+    let bad = false;
+    if (t.dataset.if === 'name') i.name = t.value;
+    else if (t.dataset.if === 'unit') i.unit = t.value;
+    else {
+      const r = readNumber(t);
+      t.setAttribute('aria-invalid', r.bad);
+      bad = r.bad;
+      i[t.dataset.if] = r.value;
+    }
+    row.querySelector('[data-out="per-gram"]').textContent = perGramText(i, bad || row.querySelector('[aria-invalid="true"]') !== null);
+    save();
+  }
+});
+
+app.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.sf !== 'ingredient') return;
+  const d = currentDish();
+  const stepEl = t.closest('[data-step]');
+  const s = d && d.steps.find(x => x.id === stepEl.dataset.step);
+  if (!s) return;
+  const name = t.value.trim();
+  if (!name) {
+    s.ingredientId = null;
+  } else {
+    let i = data.ingredients.find(x => x.name.trim().toLowerCase() === name.toLowerCase());
+    if (!i) {
+      i = { id: uid(), name, price: null, amount: null, unit: 'lb' };
+      data.ingredients.push(i);
+      const list = document.getElementById('ing-list');
+      if (list) list.insertAdjacentHTML('beforeend', `<option value="${esc(name)}"></option>`);
+    }
+    s.ingredientId = i.id;
+    t.value = i.name;
+  }
+  refreshDishOutputs(d, stepEl);
+  save();
+});
+
+/* ---------- Buttons ---------- */
+
+const newStep = () => ({ id: uid(), photo: null, ingredientId: null, grams: null, note: '' });
+
+app.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn || btn.disabled) return;
+  const act = btn.dataset.act;
+  const d = currentDish();
+  const stepEl = btn.closest('[data-step]');
+  const stepIndex = d && stepEl ? d.steps.findIndex(x => x.id === stepEl.dataset.step) : -1;
+
+  try {
+    if (act === 'add-dish') {
+      const nd = { id: uid(), name: '', menuPrice: null, photo: null, steps: [newStep()] };
+      data.dishes.push(nd);
+      await saveNow();
+      focusAfterRender = '[data-f="name"]';
+      location.hash = '#/edit/dish/' + nd.id;
+
+    } else if (act === 'add-step' && d) {
+      const s = newStep();
+      d.steps.push(s);
+      save();
+      focusAfterRender = `[data-step="${s.id}"] [data-sf="ingredient"]`;
+      render(true);
+
+    } else if ((act === 'up' || act === 'down') && stepIndex >= 0) {
+      const to = stepIndex + (act === 'up' ? -1 : 1);
+      const [s] = d.steps.splice(stepIndex, 1);
+      d.steps.splice(to, 0, s);
+      save();
+      focusAfterRender = `[data-step="${s.id}"] [data-act="${act}"]:not([disabled])`;
+      render(true);
+
+    } else if (act === 'remove-step' && stepIndex >= 0) {
+      const s = d.steps[stepIndex];
+      const hasStuff = s.photo || s.ingredientId || s.grams != null || s.note;
+      if (hasStuff && !confirm(`Remove step ${stepIndex + 1}?`)) return;
+      d.steps.splice(stepIndex, 1);
+      await saveNow();
+      render(true);
+      removeUnusedPhotos();
+
+    } else if (act === 'photo') {
+      const file = await pickPhoto();
+      const label = btn.dataset.target === 'dish' ? btn : null;
+      if (label) { label.disabled = true; label.textContent = 'Saving photo…'; }
+      const id = await storePhoto(await shrinkPhoto(file));
+      const dish = currentDish();
+      if (!dish) return;
+      if (btn.dataset.target === 'dish') dish.photo = id;
+      else {
+        const s = dish.steps.find(x => stepEl && x.id === stepEl.dataset.step);
+        if (s) s.photo = id;
+      }
+      await saveNow();
+      render(true);
+      removeUnusedPhotos();
+
+    } else if (act === 'copy-dish' && d) {
+      const copy = JSON.parse(JSON.stringify(d));
+      copy.id = uid();
+      copy.name = (d.name || 'Untitled dish') + ' (copy)';
+      copy.steps.forEach(s => { s.id = uid(); });
+      data.dishes.push(copy);
+      await saveNow();
+      focusAfterRender = '[data-f="name"]';
+      location.hash = '#/edit/dish/' + copy.id;
+
+    } else if (act === 'delete-dish' && d) {
+      if (!confirm(`Delete ${d.name || 'this dish'}? This can’t be undone.`)) return;
+      data.dishes = data.dishes.filter(x => x !== d);
+      await saveNow();
+      location.hash = '#/edit';
+      removeUnusedPhotos();
+
+    } else if (act === 'add-ing') {
+      const i = { id: uid(), name: '', price: null, amount: null, unit: 'lb' };
+      data.ingredients.push(i);
+      save();
+      focusAfterRender = `[data-ing="${i.id}"] [data-if="name"]`;
+      render(true);
+
+    } else if (act === 'remove-ing') {
+      const id = btn.closest('[data-ing]').dataset.ing;
+      const i = findIng(id);
+      const usedIn = data.dishes.filter(x => x.steps.some(s => s.ingredientId === id)).map(x => x.name || 'Untitled dish');
+      const msg = usedIn.length
+        ? `${i.name || 'This ingredient'} is used in ${usedIn.join(', ')}. Remove it from those steps too?`
+        : `Remove ${i.name || 'this ingredient'}?`;
+      if (!confirm(msg)) return;
+      data.dishes.forEach(x => x.steps.forEach(s => { if (s.ingredientId === id) s.ingredientId = null; }));
+      data.ingredients = data.ingredients.filter(x => x.id !== id);
+      save();
+      render(true);
+
+    } else if (act === 'export') {
+      btn.disabled = true;
+      btn.textContent = 'Preparing…';
+      try { await exportBackup(); } finally { btn.disabled = false; btn.textContent = 'Save backup'; }
+
+    } else if (act === 'import') {
+      const file = await pickBackup();
+      await importBackup(file);
+    }
+  } catch (err) {
+    alert(err && err.message ? err.message : 'Something went wrong. Please try again.');
+    render(true);
+  }
+});
+
+/* ---------- Backup ---------- */
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1]);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+function base64ToBuffer(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function exportBackup() {
+  if (saveTimer) await saveNow();
+  const parts = ['{"app":"line-guide","version":1,"data":', JSON.stringify(data), ',"photos":{'];
+  let first = true;
+  for (const id of usedPhotoIds()) {
+    const rec = await idb('photos', 'readonly', s => s.get(id));
+    if (!rec) continue;
+    const b64 = await blobToBase64(new Blob([rec.buf], { type: rec.type }));
+    parts.push((first ? '' : ',') + JSON.stringify(id) + ':' + JSON.stringify({ type: rec.type, b64 }));
+    first = false;
+  }
+  parts.push('}}');
+  const day = new Date().toLocaleDateString('en-CA');
+  const name = `line-guide-backup-${day}.json`;
+  const file = new File(parts, name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Line guide backup' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+const backupPicker = document.getElementById('backup-picker');
+let backupResolve = null;
+function pickBackup() {
+  return new Promise(resolve => { backupResolve = resolve; backupPicker.value = ''; backupPicker.click(); });
+}
+backupPicker.addEventListener('change', () => {
+  const f = backupPicker.files[0];
+  const r = backupResolve;
+  backupResolve = null;
+  if (f && r) r(f);
+});
+async function importBackup(file) {
+  let j;
+  try { j = JSON.parse(await file.text()); } catch (e) { j = null; }
+  if (!j || j.app !== 'line-guide' || !j.data || !Array.isArray(j.data.dishes) || !Array.isArray(j.data.ingredients)) {
+    throw new Error('That file isn’t a line guide backup.');
+  }
+  if (!confirm('Loading this backup replaces every recipe and photo on this tablet. Continue?')) return;
+  const photos = Object.entries(j.photos || {}).map(([id, p]) => [id, { type: p.type, buf: base64ToBuffer(p.b64) }]);
+  await idb('photos', 'readwrite', s => { s.clear(); photos.forEach(([id, rec]) => s.put(rec, id)); });
+  photoURLs.forEach(u => URL.revokeObjectURL(u));
+  photoURLs.clear();
+  data = j.data;
+  await saveNow();
+  alert('Backup loaded.');
+  if (location.hash === '#/') render(); else location.hash = '#/';
+}
+
+/* ---------- Start ---------- */
+
+(async () => {
+  try {
+    data = await idb('kv', 'readonly', s => s.get('data'));
+  } catch (e) {
+    app.innerHTML = '<h1>Line guide</h1><p>This browser can’t save recipes. If this is a private browsing window, open the page in a normal window.</p>';
+    return;
+  }
+  if (!data) { data = sampleData(); await saveNow(); }
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('line-guide-sw.js', { scope: './line-guide' }).catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
